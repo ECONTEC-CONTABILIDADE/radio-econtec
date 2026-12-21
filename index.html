@@ -774,7 +774,7 @@ async function vozNome(kv,limite){const cands=['https://raw.githubusercontent.co
   for(const u of cands){try{const r=await fetch(u+'?3&t='+Date.now(),{method:'HEAD',cache:'no-store'});if(r.ok&&+(r.headers.get('content-length')||5000)>2000)return u+'?3'}catch(e){}}
   if(agora()>limite)return null;await new Promise(r=>setTimeout(r,1500))}return null}
 const ehBase=c=>c.nome==='ECONTEC Contabilidade'&&c.logo==='img/logo-econtec.png';
-const NATAL_URL='v/natal-2026.mp3',NATAL_DUR=52.2,NATAL_ATE=Date.UTC(2026,11,26,3); /* fim de 25/12 no horário de Brasília */
+const NATAL_URL='v/natal-2026.mp3?2',NATAL_DUR=29.9,NATAL_ATE=Date.UTC(2026,11,26,3); /* fim de 25/12 no horário de Brasília */
 function grade(d){
  if(cacheGrade[d])return cacheGrade[d];
  const r=rng(d*7919+13),it=[],fim=(d+1)*DIA+FUSO,ult=[],hit=['Pop nacional','Pagode','Forró','MPB','Rock nacional'];
@@ -791,7 +791,7 @@ function grade(d){
  const anuncio=()=>{if(cliR.length)adCli(cliR[(d*7+bc++)%cliR.length])};
  /* Momento Informativo ECONTEC (26/11): fora do intervalo e dos anúncios de clientes; depois da 7ª e da 14ª música de cada 15 (nunca encostado num intervalo); ordem sorteada do dia, sem repetir até acabar a lista */
  const infos=infoOn()?infoTodos().map(x=>AUD_GER['inf:'+fnvH(x.trim())]).filter(a=>a&&a.dur>0):[],ri=rng(d*131+17);for(let q=infos.length-1;q>0;q--){const z=Math.floor(ri()*(q+1));[infos[q],infos[z]]=[infos[z],infos[q]]}let ni=0;
- /* Natal 2026 (21/12): até 25/12, a Mensagem de Natal da ECONTEC (Francisca, só voz) toca no lugar do Momento Informativo da 7ª música de cada 15 (~1 vez por hora); a da 14ª continua informativo */
+ /* Natal 2026 (21/12): até 25/12, a Mensagem de Natal da ECONTEC (Francisca, 30 s, com "Away in a Manger" da U.S. Marine Band, domínio público, ao fundo; pedido do usuário) toca no lugar do Momento Informativo da 7ª música de cada 15 (~1 vez por hora); a da 14ª continua informativo */
  const natal=d*DIA+FUSO<NATAL_ATE;
  let nm=0;
  while(t<fim){
