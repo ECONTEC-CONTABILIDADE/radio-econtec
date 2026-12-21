@@ -215,6 +215,7 @@ main{padding-bottom:90px}
 .deck.longe{position:fixed!important;left:0;bottom:0;width:240px!important;height:140px!important;margin:0!important;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1}
 .premAviso{display:flex;gap:16px;align-items:center;border:3px solid #f0c14b;background:linear-gradient(135deg,#3a2a05,#1c1405);box-shadow:0 0 24px #f0c14b55}
 .premAviso p{margin:0;font-size:20px;line-height:1.45;color:#fff}.premAviso b{color:#f0c14b}
+.natalCard{display:grid;gap:14px;justify-items:center;text-align:center;border:2px solid #f0c14b88;background:#f0c14b10;padding:18px}.natalCard h3{margin:0;font-size:24px;color:#f0c14b}.natalCard img,.natalCard video{width:100%;max-width:560px;border-radius:14px;display:block}.natalCard .btnNatal{min-height:56px;padding:0 24px;font-size:20px;font-weight:800;background:#c8102e;color:#fff;border:2px solid #f0c14b;border-radius:14px;cursor:pointer}
 .carroAviso{display:flex;gap:14px;align-items:center;border:1px solid #ffffff22;background:#ffffff08;padding:14px 18px}.carroAviso .premIco{font-size:34px}
 .carroAviso p{margin:0;font-size:20px;line-height:1.45;color:#ddd}.carroAviso b{color:#f0c14b}
 .autoLista{margin:6px 0 0;padding-left:18px;font-size:14px;opacity:.85}.autoLista li{margin:4px 0}
@@ -386,6 +387,18 @@ body:not(.admin) .pedCard textarea{font-size:20px}
       <div class="redesLista mini" aria-label="Redes sociais da ECONTEC"></div>
     </div>
   </section>
+  <section class="card natalCard" id="natalCard" data-ab="inicio" data-aa="inicio" aria-label="Mensagem de Natal da ECONTEC" hidden>
+    <h3>🎄 Feliz Natal, Itarumã!</h3>
+    <img id="natalImg" src="img/natal-2026.jpg" alt="Cartão de Natal da ECONTEC Contabilidade" width="800" height="800" loading="eager">
+    <video id="natalVid" src="v/natal-2026-video.mp4" poster="img/natal-2026.jpg" controls playsinline preload="none" hidden></video>
+    <button type="button" class="btnNatal" id="natalBtn">▶ Ver mensagem de Natal</button>
+  </section>
+  <script>/* Natal 2026 (21/12, pedido do usuário): cartão e vídeo de Natal na tela inicial até 01/01/2027; some sozinho em 02/01 */
+  (function(){var c=document.getElementById('natalCard');if(Date.now()>=Date.UTC(2027,0,2,3)){c.remove();return}c.hidden=false;
+  var v=document.getElementById('natalVid'),i=document.getElementById('natalImg'),b=document.getElementById('natalBtn');
+  b.onclick=function(){i.hidden=true;v.hidden=false;b.hidden=true;v.play().catch(function(){})};
+  v.addEventListener('play',function(){try{if(typeof ligado!=='undefined'&&ligado)document.getElementById('btnPlay').click()}catch(e){}});
+  v.addEventListener('ended',function(){v.hidden=true;i.hidden=false;b.hidden=false;b.textContent='▶ Ver de novo'});})();</script>
   <div class="grid">
     <section class="deck" id="aoVivo" data-ab="inicio" data-aa="inicio" aria-label="Aparelho da rádio">
       <div class="fig"><canvas id="viz"></canvas><video id="vidPost" playsinline hidden></video><button type="button" id="figIdle" aria-label="Ouvir a rádio ao vivo"><img src="img/logo-econtec.png" alt=""><span>▶ Toque para ouvir ao vivo</span></button><div id="ytwrap"><div id="yt"></div><div class="vidBtns"><button type="button" id="vidTam" aria-label="Aumentar o vídeo">⤢ Aumentar vídeo</button><button type="button" id="vidCheia" aria-label="Tela cheia" hidden>⛶ Tela cheia</button><button type="button" id="vidInfo" aria-label="Como ver sem anúncios do YouTube">ⓘ Sem anúncios</button></div><div id="vidDica" hidden>💡 <b>Quer ouvir sem os anúncios do YouTube?</b> Quem tem <b>YouTube Premium</b> só precisa entrar na sua conta no youtube.com, neste mesmo navegador. Depois, abra a rádio de novo: os sucessos tocam sem os anúncios do YouTube. As músicas marcadas "sem intervalo" nunca têm anúncio.<button type="button" id="vidDicaOk">Entendi</button></div></div></div>
@@ -1505,7 +1518,7 @@ async function geraRelatorio(){const n=+$('relDia').value,out=$('relOut');out.in
   return `<div class="relCli"><b>${esc(k)}</b><div class="relNums"><span><strong>${L.length}</strong>vezes no ar</span><span><strong>${on}</strong>aparelhos conectados</span><span><strong>${ouv}</strong>ouvindo na hora</span><span><strong>${pico}</strong>pico de ouvintes</span></div>${c.zap?`<a class="zapCli" href="${esc(zapLink(c.zap))}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar relatório no WhatsApp do cliente</a>`:`<a class="zapCli" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar relatório pelo WhatsApp</a>`}</div>`}).join('')+'<p class="note">Os números de audiência contam aparelhos com a rádio aberta no minuto do anúncio.</p>'}
 if(ADMIN)$('btnRel').addEventListener('click',geraRelatorio);
 
-const VERSAO=90;
+const VERSAO=91;
 function checaVersao(){fetch('index.html?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSAO=(\d+)/);if(m&&+m[1]>VERSAO){if(!ligado)location.reload();else novaVersao=true}}).catch(()=>{})}
 /* versão nova com a rádio tocando: atualiza sozinha numa vinheta (só com a tela aberta) e volta a tocar */
 let novaVersao=false;setInterval(()=>{if(!novaVersao||!ligado||document.hidden)return;try{const {it,off}=noAr(agora());if(it.k==='vin'&&off<3){sessionStorage.setItem('retomar','1');location.reload()}}catch(e){}},1000);
