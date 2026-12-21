@@ -355,7 +355,7 @@ body:not(.admin) #fila li:nth-child(n+6),body:not(.admin) #tocadas li:nth-child(
 .zapShare{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;border-radius:14px;background:#1f7a3f;color:#fff;font-weight:800;text-decoration:none;font-size:17px;border:1px solid #2fae5c}
 body:not(.admin) .zapShare{min-height:66px;font-size:21px;width:100%;max-width:440px;text-align:center}
 #btnRec{min-height:52px;font-size:17px;background:linear-gradient(180deg,#e5223f,#a50f26);color:#fff}
-body:not(.admin) #btnRec,body:not(.admin) #btnPiada{font-size:23px;min-height:70px;width:100%}
+body:not(.admin) #btnRec{font-size:23px;min-height:70px;width:100%}
 body:not(.admin) .pedCard textarea{font-size:20px}
 .recAdm:empty{display:none}.recAdm{margin-top:12px;border-top:1px solid #ffffff22;padding-top:10px}.recAdm li{margin:6px 0}.recAdm button{margin-left:8px}
 .votoCard h3{margin-top:0}.votoOps{display:grid;gap:10px;margin:8px 0 14px}.votoOps button{min-height:58px;font-size:18px;text-align:left;justify-content:flex-start;background:#ffffff10;border:2px solid #f0c14b88;color:#fff;border-radius:14px;padding:8px 16px;position:relative;overflow:hidden}
@@ -426,16 +426,6 @@ body:not(.admin) .pedCard textarea{font-size:20px}
       </form>
       <div id="meuPed" class="meuPed" hidden></div>
       <div class="chat" id="chat" aria-live="polite"></div>
-    </section>
-    <section class="card pedCard piadaCard" id="piada" data-ab="pedir" data-aa="pedir" aria-label="Hora da Piada">
-      <h3>Mande sua piada</h3>
-      <p class="pedDica">Toda noite, às 8 horas, tem a <b>Hora da Piada</b>. Escreva a sua piada e o nosso locutor conta no ar, falando o seu nome!</p>
-      <label class="pedLbl" for="pjNome">Seu nome</label>
-      <input id="pjNome" placeholder="Seu nome" maxlength="40" autocomplete="off">
-      <label class="pedLbl" for="pjTxt">Sua piada</label>
-      <textarea id="pjTxt" rows="4" maxlength="400" placeholder="Escreva aqui a piada (sem palavrão)"></textarea>
-      <button type="button" id="btnPiada">😂 Enviar a piada</button>
-      <p id="pjMsg" class="pedDica" aria-live="polite"></p>
     </section>
     <section class="card pedCard recCard" id="recado" data-ab="pedir" data-aa="pedir" aria-label="Mandar um recado">
       <h3>💌 Mande um recado</h3>
@@ -900,7 +890,7 @@ function carregaRecs(){fetch('recados.json',{cache:'no-store'}).then(r=>r.ok?r.t
 try{const c=store.get('recCache','');if(c){RECS=JSON.parse(c).lista||[];recSig=c}}catch(e){}
 carregaRecs();setInterval(carregaRecs,30000);
 if(/[?&]teste\b/.test(location.search))window.__rec=L=>{RECS=L;recSig='t'+Date.now();cacheViva={};return gradeViva(Math.floor((agora()-FUSO)/DIA)).g.filter(x=>x.bloco==='recado').map(x=>({id:x.id,t0:x.t0,dur:x.dur}))};
-/* Horários especiais (25/11): 6h oração da manhã + Pai Nosso, 18h agradecimento + Pai Nosso, 20h Hora da Piada (voz masculina Antonio). Entram logo depois da música que estiver tocando. */
+/* Horários especiais (25/11): 6h oração da manhã + Pai Nosso, 18h agradecimento + Pai Nosso (voz masculina Antonio). Entram logo depois da música que estiver tocando. */
 /* Interatividade (28/11): 9h e 16h aniversariantes; 10h, 13h e 15h30 chamada da enquete e da música do dia; 17h resultado; 17h30 música do dia */
 let INT={dias:{}},intSig='';const INT_FECHA=16.5,diaStr=d=>new Date(d*DIA).toISOString().slice(0,10);
 function carregaInt(){fetch('interativo.json',{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(!t||t===intSig)return;const j=JSON.parse(t);if(!j||!j.dias)return;INT=j;intSig=t;try{store.set('intCache',t)}catch(e){}cacheViva={};try{renderFila();renderVoto();renderEnqAdm()}catch(e){}}).catch(()=>{})}
@@ -913,7 +903,7 @@ function blocoInt(d,tp){const D=INT.dias&&INT.dias[diaStr(d)];if(!D||!D.aud)retu
  else if(tp==='musDia'&&D.musVenc!=null&&D.mus&&D.mus[D.musVenc]){const m=D.mus[D.musVenc];it(A.musDia,'votacao','🗳️ Música do dia','Escolhida pelos ouvintes',m.titulo+' · '+m.artista);
   if(/^[\w-]{11}$/.test(m.id))L.push({k:'musica',tr:{id:m.id,tipo:'yt',titulo:m.titulo,artista:m.artista,estilo:'🗳️ Música do dia'},dur:Math.max(60,Math.min(420,+m.dur||PADRAO)),musDia:true})}
  return L}
-let ESP=null,espSig='';const ESP_H=[[6,'manha'],[18,'tarde'],[20,'piada']],HOR_ESP=ESP_H.concat([[9,'aniv'],[10,'chama'],[13,'chama2'],[15.5,'chama3'],[16,'aniv2'],[17,'resEnq'],[17.5,'musDia']]).sort((a,b)=>a[0]-b[0]),PIADA_SEG=300; /* 26/11: Hora da Piada com no máximo 5 minutos */
+let ESP=null,espSig='';const ESP_H=[[6,'manha'],[18,'tarde']] /* 21/12: Hora da Piada tirada (pedido do usuário) */,HOR_ESP=ESP_H.concat([[9,'aniv'],[10,'chama'],[13,'chama2'],[15.5,'chama3'],[16,'aniv2'],[17,'resEnq'],[17.5,'musDia']]).sort((a,b)=>a[0]-b[0]),PIADA_SEG=300; /* 26/11: Hora da Piada com no máximo 5 minutos */
 function carregaEsp(){fetch('especiais-voz.json',{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(!t||t===espSig)return;ESP=JSON.parse(t);espSig=t;try{store.set('espCache',t)}catch(e){}cacheViva={};try{renderFila()}catch(e){}}).catch(()=>{})}
 try{const c=store.get('espCache','');if(c){ESP=JSON.parse(c);espSig=c}}catch(e){}
 carregaEsp();setInterval(carregaEsp,5*6e4);
@@ -921,11 +911,7 @@ function blocoEsp(d,tipo,ini){if(!ESP)return[];const L=[],pega=(lista,n)=>{const
  const it=(a,rot,tit,sub)=>{if(a&&a.url&&a.dur>0)L.push({k:'esp',url:a.url,dur:Math.round((a.dur+0.3)*10)/10,bloco:tipo,rot,titulo:tit,sub})};
  if(tipo==='manha'||tipo==='tarde'){const M=tipo==='manha',rot=M?'🙏 Oração da manhã':'🙏 Oração do fim da tarde',sub=M?'Pedindo a Deus um bom dia':'Agradecendo pelo dia abençoado';
   it(pega(M?'manhaAbre':'tardeAbre',d),rot,'Momento de Oração',sub);it(pega(tipo,d),rot,'Momento de Oração',sub);it(ESP.paiNosso,rot,'Pai Nosso','Rezando juntos');it(pega(M?'manhaFecha':'tardeFecha',d),rot,'Momento de Oração','Amém!');return L}
- const rot='😂 Hora da Piada';it(pega('piadaAbre',d),rot,'Hora da Piada','Rádio ECONTEC');let s=L.reduce((a,x)=>a+x.dur,0);
- const fecha=pega('piadaFecha',d),fd=fecha?fecha.dur:0;
- for(const p of (ESP.ouvintes||[]).filter(p=>p.ts<ini-18e5&&p.ts>=ini-DIA-18e5&&!ofensivoBase(p.nome+' '+p.txt)).sort((a,b)=>a.ts-b.ts)){if(s+fd>PIADA_SEG+30)break;it(p,rot,'Piada de '+p.nome,p.txt);s+=p.dur+0.3}
- const P=(ESP.piadas||[]).filter(Boolean);for(let n=0;P.length&&s+fd<PIADA_SEG&&n<P.length;n++){const a=P[(d*37+n)%P.length];it(a,rot,'Hora da Piada','Mande a sua piada pelo app!');s+=a.dur+0.3}
- it(fecha,rot,'Hora da Piada','Volta amanhã, às 20h');return L}
+ return L}
 function gradeViva(d,prev){
  const hom=homs[d]&&homs[d].artista&&homs[d].faixas&&homs[d].faixas.length?homs[d]:null;
  const reqs=pedsDoDia(d),recs=recsDoDia(d),sig=reqs.map(p=>p.id).join(',')+'|'+(hom?hom.faixas.length:0)+'|'+espSig.length+espSig.slice(-40)+'|'+recs.map(r=>r.id).join(',')+'|'+intSig.length+intSig.slice(-60);const c=cacheViva[d];if(c&&c.sig===sig&&c.base===grade(d))return c;
@@ -1214,8 +1200,6 @@ async function enviarPedido(){if(enviando)return;const nome=$('pNome').value.tri
 
 /* Botões "Peça sua música": levam direto ao pedido */
 try{const mn=store.get('meuNome','');if(mn&&!$('pNome').value)$('pNome').value=mn}catch(e){}
-/* Hora da Piada: o ouvinte manda a piada (passa pelo filtro); o plantão grava na voz do locutor e ela entra às 20h do dia seguinte ao envio (ou do mesmo dia, se mandou antes das 20h) */
-try{const mn=store.get('meuNome','');if(mn)$('pjNome').value=mn}catch(e){}
 function renderInfoAdm(){if(!ADMIN||!$('infoTxt'))return;const L=infoLista();if(document.activeElement!==$('infoTxt'))$('infoTxt').value=L.join('\n');if(document.activeElement!==$('infoOn'))$('infoOn').checked=infoOn();
  const pr=L.filter(x=>AUD_GER['inf:'+fnvH(x.trim())]).length;if(document.activeElement!==$('autoOn'))$('autoOn').checked=autoOn();$('autoCont').textContent='Entraram sozinhos hoje: '+INFO_AUTO.length+(autoOn()?'':' (desligado)');$('autoLista').innerHTML=INFO_AUTO.map(x=>'<li>'+esc(x)+'</li>').join('');
  $('infoCont').textContent=L.length+' informativos'+(cfgAtual&&Array.isArray(cfgAtual.info)?'':' (lista padrão)')+' · '+pr+' com a voz pronta'+(pr<L.length?' (o resto fica pronto em poucos minutos)':'')}
@@ -1292,13 +1276,6 @@ $('btnEnq').addEventListener('click',async()=>{if(!ADMIN||publicando)return;cons
  const ms=agora(),d=Math.floor((ms-FUSO)/DIA),hoje=(ms-d*DIA-FUSO)/36e5<9.5,dia=diaStr(hoje?d:d+1);
  const c=normCfg(Object.assign({},cfgAtual,{enq:{dia,perg,ops}}));if(await publica(anuncios.map(x=>Object.assign({},x)),'Enquete salva para '+(hoje?'hoje':'amanhã')+'.',c)){['enqPerg','enqOp1','enqOp2','enqOp3'].forEach(i=>$(i).value='')}});
 if(ADMIN){setTimeout(renderEnqAdm,2000);setInterval(renderEnqAdm,60000)}
-$('btnPiada').addEventListener('click',async()=>{const nome=$('pjNome').value.trim().slice(0,40)||'Ouvinte',txt=$('pjTxt').value.trim().replace(/\s+/g,' ').slice(0,400),msg=$('pjMsg');
- if(txt.length<15){msg.textContent='Escreva a piada inteira, por favor.';return}
- if(ofensivo(nome+' '+txt)){msg.textContent='Essa piada tem palavras que não podem tocar na rádio. Tente outra, por favor!';return}
- $('btnPiada').disabled=true;msg.textContent='Enviando…';
- try{const r=await fetch('https://ntfy.sh/radio-econtec-piadas-q7k2m9x4',{method:'POST',body:JSON.stringify({nome,txt})});if(!r.ok)throw 0;if(nome!=='Ouvinte')store.set('meuNome',nome);$('pjTxt').value='';
-  const x=new Date(agora()-FUSO),hm=x.getUTCHours()*60+x.getUTCMinutes();msg.textContent='Obrigado, '+nome+'! A sua piada vai ao ar na Hora da Piada '+(hm<19*60+30?'de hoje, às 8 da noite.':'de amanhã, às 8 da noite.')}
- catch(e){msg.textContent='Não deu para enviar agora. Tente de novo daqui a pouco.'}$('btnPiada').disabled=false});
 document.querySelectorAll('[data-pedir]').forEach(b=>b.addEventListener('click',()=>{vaiAba('pedir');history.replaceState(null,'','#pedir');const c=document.querySelector('.pedCard');c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.add('destaque');setTimeout(()=>c.classList.remove('destaque'),2200);setTimeout(()=>{const n=$('pNome');(n.value.trim()?$('pMus'):n).focus({preventScroll:true})},500)}));
 try{const vis=new Set();const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target));document.body.classList.toggle('pedVisivel',vis.size>0)},{threshold:.25});io.observe(document.querySelector('.pedCard'));io.observe(document.querySelector('.heroPed'))}catch(e){}
 $('btnPed').addEventListener('click',enviarPedido);$('fPed').addEventListener('submit',e=>{e.preventDefault();enviarPedido()});$('fPed').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='file'){e.preventDefault();enviarPedido()}});
@@ -1516,7 +1493,7 @@ async function geraRelatorio(){const n=+$('relDia').value,out=$('relOut');out.in
   return `<div class="relCli"><b>${esc(k)}</b><div class="relNums"><span><strong>${L.length}</strong>vezes no ar</span><span><strong>${on}</strong>aparelhos conectados</span><span><strong>${ouv}</strong>ouvindo na hora</span><span><strong>${pico}</strong>pico de ouvintes</span></div>${c.zap?`<a class="zapCli" href="${esc(zapLink(c.zap))}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar relatório no WhatsApp do cliente</a>`:`<a class="zapCli" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar relatório pelo WhatsApp</a>`}</div>`}).join('')+'<p class="note">Os números de audiência contam aparelhos com a rádio aberta no minuto do anúncio.</p>'}
 if(ADMIN)$('btnRel').addEventListener('click',geraRelatorio);
 
-const VERSAO=80;
+const VERSAO=81;
 function checaVersao(){fetch('index.html?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSAO=(\d+)/);if(m&&+m[1]>VERSAO){if(!ligado)location.reload();else novaVersao=true}}).catch(()=>{})}
 /* versão nova com a rádio tocando: atualiza sozinha numa vinheta (só com a tela aberta) e volta a tocar */
 let novaVersao=false;setInterval(()=>{if(!novaVersao||!ligado||document.hidden)return;try{const {it,off}=noAr(agora());if(it.k==='vin'&&off<3){sessionStorage.setItem('retomar','1');location.reload()}}catch(e){}},1000);
