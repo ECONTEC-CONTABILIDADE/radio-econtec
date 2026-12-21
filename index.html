@@ -832,7 +832,7 @@ async function vozNome(kv,limite){const cands=['https://raw.githubusercontent.co
   for(const u of cands){try{const r=await fetch(u+'?3&t='+Date.now(),{method:'HEAD',cache:'no-store'});if(r.ok&&+(r.headers.get('content-length')||5000)>2000)return u+'?3'}catch(e){}}
   if(agora()>limite)return null;await new Promise(r=>setTimeout(r,1500))}return null}
 const ehBase=c=>c.nome==='ECONTEC Contabilidade'&&c.logo==='img/logo-econtec.png';
-const NATAL_URL='v/natal-2026.mp3?3',NATAL_DUR=29.9,NATAL_ATE=Date.UTC(2027,0,2,3); /* fim de 01/01/2027 no horário de Brasília (pedido do usuário) */
+const NATAL_URL='v/natal-2026.mp3?4',NATAL_DUR=29.9,NATAL_ATE=Date.UTC(2027,0,2,3); /* fim de 01/01/2027 no horário de Brasília (pedido do usuário) */
 /* Programas por horário (21/12, pedido do usuário): o estilo da música muda com a hora do dia. Primeiro sorteia o estilo pelo peso do horário (0 = não toca nesse horário), depois a música desse estilo. */
 const PROGS=[
  {ate:6,nome:'🌙 Madrugada Tranquila',p:{'MPB':4,'Clássicos':4,'Sertanejo':3,'Pop internacional':3,'Gospel':2,'Samba':2,'Pop nacional':2,'Pagode':1,'Reggae nacional':1,'Rock nacional':1,'Forró':1,'Rock internacional':0,'Axé':0}},
