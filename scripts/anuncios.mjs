@@ -12,6 +12,38 @@ const dig=g=>g.split('').map(x=>U[+x]).join(' '),par=g=>g[0]==='0'?dig(g):ext(+g
 // regra 25/11 (3ª, do usuário): (64) 9 8419-2320 → "sessenta e quatro, nove, oito quatro dezenove, vinte e três vinte"; fixo 3651-1234 → "três seis cinquenta e um, doze trinta e quatro"
 const falaFone=s=>String(s).replace(/(?:\+?55\s*)?(?:\(\s*(\d{2})\s*\)\s*|\b(\d{2})[\s.-]*)?(9[\s.]?\d{4}|\d{4})[\s.-]?(\d{4})\b/g,(m,a,b,p1,p2)=>{const ddd=a||b,n=(p1+p2).replace(/\D/g,'');if(n.length<8||(!ddd&&!/[-\s.]/.test(m)))return m;const cel=n.length===9,b1=n.slice(cel?1:0,-4),b2=n.slice(-4);return (ddd?grupo(ddd)+', ':'')+(cel?'nove, ':'')+dig(b1.slice(0,2))+' '+par(b1.slice(2))+', '+par(b2.slice(0,2))+' '+par(b2.slice(2))});
 const tituloNome=s=>String(s).toLowerCase().replace(/[\p{L}]+/gu,(w,i)=>/^(de|da|do|das|dos|e)$/.test(w)&&i>0?w:w[0].toUpperCase()+w.slice(1));
+// Datas especiais (21/12): mensagem do dia na voz da Francisca. hoje = 'AAAA-MM-DD' (horário de Brasília)
+const pascoa=a=>{const b=a%19,c=Math.floor(a/100),d=a%100,e=Math.floor(c/4),f=c%4,g=Math.floor((c+8)/25),h=Math.floor((c-g+1)/3),i=(19*b+c-e-h+15)%30,k=Math.floor(d/4),l=d%4,m=(32+2*f+2*k-i-l)%7,n=Math.floor((b+11*i+22*m)/451),mes=Math.floor((i+m-7*n+114)/31),dia=((i+m-7*n+114)%31)+1;return Date.UTC(a,mes-1,dia)};
+const domingo=(a,mes,n)=>{const p=new Date(Date.UTC(a,mes-1,1)).getUTCDay();return Date.UTC(a,mes-1,1+((7-p)%7)+7*(n-1))};
+function dataEspecial(hoje){const a=+hoje.slice(0,4),md=hoje.slice(5),t=Date.parse(hoje+'T00:00:00Z'),P=pascoa(a),dd=x=>Math.round((t-x)/864e5);
+ const fim=' Um abraço da ECONTEC Contabilidade e de toda a Rádio ECONTEC!';
+ if(dd(P)===0)return 'Hoje é domingo de Páscoa! Que a alegria da ressurreição encha a sua casa de paz, esperança e união. Feliz Páscoa para você e para toda a sua família!'+fim;
+ if(dd(P)===-2)return 'Hoje é Sexta-feira Santa, dia de silêncio, oração e reflexão. Que este dia renove a fé e a esperança no coração de cada família.'+fim;
+ if(dd(P)===-47)return 'Hoje é terça-feira de Carnaval! Se for curtir, aproveite com alegria e responsabilidade: beba água, não dirija depois de beber e cuide de quem você ama.'+fim;
+ if(dd(P)===60)return 'Hoje é dia de Corpus Christi, dia de fé e devoção. Que Deus abençoe cada lar que escuta a nossa rádio.'+fim;
+ if(t===domingo(a,5,2))return 'Hoje é Dia das Mães! A ECONTEC Contabilidade deseja um feliz dia para todas as mães, que cuidam, ensinam e amam sem medir esforço. Mãe, obrigado por tudo! Dê um abraço bem apertado na sua mãe hoje e, se ela já partiu, guarde no coração o amor que ela deixou.'+fim;
+ if(t===domingo(a,8,2))return 'Hoje é Dia dos Pais! A ECONTEC Contabilidade deseja um feliz dia para todos os pais, que trabalham, protegem e ensinam com o exemplo. Pai, obrigado por tudo! Aproveite o dia com quem você ama.'+fim;
+ const F={'01-01':'Feliz Ano Novo, Itarumã! Que este ano novo chegue com saúde, paz, trabalho e muitas conquistas para você, para a sua família e para a sua empresa.',
+  '03-08':'Hoje é o Dia Internacional da Mulher! A ECONTEC Contabilidade homenageia todas as mulheres: mães, trabalhadoras, empreendedoras e guerreiras do dia a dia. Feliz dia, mulheres!',
+  '04-21':'Hoje é feriado de Tiradentes, herói da nossa independência. Bom descanso para você e para a sua família!',
+  '05-01':'Hoje é o Dia do Trabalhador! A ECONTEC Contabilidade agradece a cada pessoa que, com o seu trabalho, faz Itarumã crescer. Feliz dia do trabalhador!',
+  '06-12':'Hoje é Dia dos Namorados! Um dia para celebrar o amor e o carinho. Aproveite para dizer a quem você ama o quanto essa pessoa é especial.',
+  '06-24':'Hoje é dia de São João! Arraiá bom é com fogueira, quentão, pamonha e muita alegria. Viva São João!',
+  '07-21':'Hoje é aniversário de Itarumã! Parabéns à nossa cidade, à nossa gente trabalhadora e a todos que fazem de Itarumã um lugar tão especial para viver. A ECONTEC Contabilidade tem orgulho de crescer junto com você!',
+  '09-07':'Hoje é Sete de Setembro, Dia da Independência do Brasil! Viva o Brasil e viva o povo brasileiro!',
+  '09-15':'Hoje é o Dia do Cliente! A ECONTEC Contabilidade agradece a cada cliente pela confiança. Sem vocês, nada disso seria possível. Muito obrigado!',
+  '09-22':'Hoje é o Dia do Contador! Parabéns a todos os profissionais da contabilidade, que cuidam das contas, dos impostos e do futuro das empresas e das famílias. A ECONTEC Contabilidade tem orgulho dessa profissão!',
+  '10-01':'Hoje é o Dia Nacional da Pessoa Idosa! Uma homenagem a quem tem tanta história e sabedoria para ensinar. Dê um abraço, faça uma visita, ligue para quem você ama.',
+  '10-12':'Hoje é dia de Nossa Senhora Aparecida, padroeira do Brasil, e Dia das Crianças! Que a nossa padroeira abençoe todas as famílias, e que toda criança tenha muito carinho, saúde e alegria. Feliz dia das crianças!',
+  '10-15':'Hoje é o Dia do Professor! Obrigado a todos os professores, que ensinam com paciência e dedicação. Feliz dia, professores!',
+  '11-02':'Hoje é dia de Finados, dia de lembrar com carinho e saudade de quem já partiu. Um abraço a todas as famílias de Itarumã.',
+  '11-15':'Hoje é feriado da Proclamação da República. Bom descanso para você e para a sua família!',
+  '11-20':'Hoje é o Dia da Consciência Negra, feriado nacional. Um dia para valorizar a história, a cultura e a luta do povo negro, que ajudou a construir o nosso Brasil.',
+  '12-24':'Hoje é véspera de Natal! Que a ceia desta noite seja cheia de amor, união e gratidão.',
+  '12-25':'Feliz Natal, Itarumã! Que o nascimento de Jesus traga paz, amor e esperança para todos os lares.',
+  '12-31':'Hoje é o último dia do ano! Obrigado por estar com a Rádio ECONTEC. Que o ano que vem seja cheio de saúde, paz e conquistas. Boas festas!'};
+ if(a<2027&&['12-24','12-25','12-31'].includes(md))return null; /* 2026: já tem a Mensagem de Natal */
+ return F[md]?F[md]+fim:null}
 const TOP='radio-econtec-anuncios-q7k2m9x4';
 // resposta do contador que vira Momento Informativo: o MESMO texto do index.html (respTxt)
 const respTxt=r=>'Pergunta do ouvinte '+String(r.nome||'Ouvinte').trim()+': '+String(r.perg).trim().replace(/[?.!\s]*$/,'')+'? Resposta da ECONTEC: '+String(r.resp).trim();
@@ -302,12 +334,28 @@ const quemPara=p=>{let nome=limpaN(p.nome),para=limpaN(p.para);const m=!para&&no
  if(hora>=FECHA){const ce=D.votos.enq,cm=D.votos.mus,te=ce.reduce((a,b)=>a+b,0),tm=cm.reduce((a,b)=>a+b,0);
   if(D.enq&&te){const i=venc(ce);textos.resEnq=`Resultado da enquete de hoje da Rádio ECONTEC! A pergunta foi: ${D.enq.perg.replace(/[?\s]*$/,'')}? `+(ce.filter(x=>x===ce[i]).length>1?'Deu empate! ':`Ganhou: ${D.enq.ops[i]}, com ${pct(ce,i)} por cento dos votos. `)+'Obrigada a todos que votaram! Amanhã tem enquete nova.'}
   if(D.mus.length){const i=tm?venc(cm):0;D.musVenc=i;textos.musDia=tm?`Chegou a hora da música do dia, escolhida pelos ouvintes da Rádio ECONTEC! A mais votada foi: ${D.mus[i].titulo}, de ${D.mus[i].artista}. Aumenta o som!`:`Chegou a hora da música do dia da Rádio ECONTEC: ${D.mus[i].titulo}, de ${D.mus[i].artista}. Aumenta o som!`}}
+ // Programação automática (21/12): dica do contador do dia (8h e 19h), datas especiais (7h, 11h, 14h e 20h) e previsão do tempo de Itarumã (7h e 12h).
+ // O texto de cada um é guardado em D.fixo e gravado UMA vez por dia (não muda depois de tocar).
+ D.fixo=D.fixo||{};
+ {let dicas=[];try{dicas=JSON.parse(fs.readFileSync('dicas.json','utf8'))}catch{}
+  if(dicas.length&&!D.fixo.dica)D.fixo.dica='Está começando a Dica do Contador do dia, aqui na Rádio ECONTEC! '+dicas[((d%dicas.length)+dicas.length)%dicas.length]+' Gostou da dica? Ficou com dúvida? Fale com a ECONTEC Contabilidade, aqui em Itarumã. Amanhã tem mais!';
+  const dt=dataEspecial(hoje);if(dt&&!D.fixo.data)D.fixo.data=dt;
+  const clima=async(k,de)=>{if(D.fixo[k]||hora<de||hora>de+3)return;try{
+    const j=await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=-18.769&longitude=-51.348&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode&hourly=precipitation_probability&timezone=America%2FSao_Paulo&forecast_days=1',{signal:AbortSignal.timeout(15000)})).json();
+    const mx=Math.round(j.daily.temperature_2m_max[0]),mn=Math.round(j.daily.temperature_2m_min[0]),ch=+j.daily.precipitation_probability_max[0]||0,wc=+j.daily.weathercode[0];
+    if(!(mx>-10&&mx<50))throw new Error('previsão estranha');
+    const ceu=wc>=95?'com risco de trovoadas':wc>=61?'com chuva':wc>=51?'com garoa':wc>=45?'com neblina':wc>=3?'com céu nublado':wc>=1?'com sol entre nuvens':'com sol e céu limpo';
+    const chuva=ch>=70?'A chance de chuva é alta, de '+ch+' por cento: leve o guarda-chuva!':ch>=40?'Pode chover: a chance é de '+ch+' por cento.':ch>=15?'A chance de chuva é pequena, de '+ch+' por cento.':'Não tem previsão de chuva.';
+    const calor=mx>=34?' Vai fazer muito calor: beba bastante água!':mn<=14?' A noite vai ser fria: agasalhe-se!':'';
+    D.fixo[k]=(k==='clima'?'Bom dia, Itarumã! ':'Boa tarde, Itarumã! ')+'Previsão do tempo para hoje, '+ceu+'. A temperatura máxima é de '+mx+' graus e a mínima de '+mn+' graus. '+chuva+calor+' Previsão do tempo com oferecimento da ECONTEC Contabilidade.'}catch(e){console.log('previsão do tempo falhou',e.message)}};
+  await clima('clima',5);await clima('clima2',10);
+  for(const [k,t] of Object.entries(D.fixo))textos[k]=t}
  if(D.aniv.length)textos.aniv='Hoje é dia de festa aqui na Rádio ECONTEC! A ECONTEC Contabilidade e todos os ouvintes desejam um feliz aniversário '+lista(D.aniv.map(a=>a.nome?'para '+a.nome+', de '+a.emp:'para a empresa '+a.emp)).replace(/ ou /,' e ')+'! Muita saúde, paz e sucesso. Parabéns!';
  fs.mkdirSync('v/int',{recursive:true});
- for(const [k,t] of Object.entries(textos)){const tx=fala(t),h=fnv(tx),f='v/int/'+h+'.mp3';if(D.aud[k]&&D.aud[k].h===h&&fs.existsSync(f))continue;if(process.uptime()>215)break;
+ for(const [k,t] of Object.entries(textos)){const tx=fala(t),h=fnv(tx),f='v/int/'+h+'.mp3';if(D.aud[k]&&(D.aud[k].h===h||D.fixo[k])&&fs.existsSync(f))continue;if(process.uptime()>215)break;
   try{execFileSync('edge-tts',['--voice','pt-BR-FranciscaNeural','--rate=+4%','--text',tx,'--write-media',f],{stdio:'pipe',timeout:25000});const bytes=fs.statSync(f).size;if(bytes<2000)throw new Error('áudio vazio');
    /* o resultado só muda o que toca se ficar pronto antes da hora: depois disso fica como está */
-   D.aud[k]={url:f+'?1',dur:Math.round(bytes*8/48000*10)/10,h};console.log('interativo: voz',k,D.aud[k].dur+'s')}catch(e){console.log('interativo falhou',k,e.message);try{fs.unlinkSync(f)}catch{}}}
+   D.aud[k]={url:f+'?1',dur:Math.round(bytes*8/48000*10)/10,h,pr:Date.now()};console.log('interativo: voz',k,D.aud[k].dur+'s')}catch(e){console.log('interativo falhou',k,e.message);try{fs.unlinkSync(f)}catch{}}}
  for(const k of Object.keys(D.aud))if(!textos[k])delete D.aud[k];
  for(const k of Object.keys(I.dias))if(k<dia(d-1))delete I.dias[k];
  const usados=new Set();for(const x of Object.values(I.dias))for(const a of Object.values(x.aud||{}))usados.add(a.url.split('?')[0]);
