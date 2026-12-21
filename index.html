@@ -215,6 +215,8 @@ main{padding-bottom:90px}
 .deck.longe{position:fixed!important;left:0;bottom:0;width:240px!important;height:140px!important;margin:0!important;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1}
 .premAviso{display:flex;gap:16px;align-items:center;border:3px solid #f0c14b;background:linear-gradient(135deg,#3a2a05,#1c1405);box-shadow:0 0 24px #f0c14b55}
 .premAviso p{margin:0;font-size:20px;line-height:1.45;color:#fff}.premAviso b{color:#f0c14b}
+.carroAviso{display:flex;gap:14px;align-items:center;border:1px solid #ffffff22;background:#ffffff08;padding:14px 18px}.carroAviso .premIco{font-size:34px}
+.carroAviso p{margin:0;font-size:20px;line-height:1.45;color:#ddd}.carroAviso b{color:#f0c14b}
 .autoLista{margin:6px 0 0;padding-left:18px;font-size:14px;opacity:.85}.autoLista li{margin:4px 0}
 .premIco{font-size:54px;line-height:1;flex:none;animation:premPulsa 1.6s ease-in-out infinite}
 @keyframes premPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
@@ -350,6 +352,17 @@ body:not(.admin) .note{font-size:16px}
 body:not(.admin) .chips{flex-wrap:wrap;overflow:visible}
 body:not(.admin) .hero .heroLogo,body:not(.admin) .hero .heroTag,body:not(.admin) .hero h2,body:not(.admin) .hero .heroTxt>p{display:none}
 body:not(.admin) #fila li:nth-child(n+6),body:not(.admin) #tocadas li:nth-child(n+6),body:not(.admin) #programacao>.note{display:none}
+.zapShare{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;border-radius:14px;background:#1f7a3f;color:#fff;font-weight:800;text-decoration:none;font-size:17px;border:1px solid #2fae5c}
+body:not(.admin) .zapShare{min-height:66px;font-size:21px;width:100%;max-width:440px;text-align:center}
+#btnRec{min-height:52px;font-size:17px;background:linear-gradient(180deg,#e5223f,#a50f26);color:#fff}
+body:not(.admin) #btnRec{font-size:23px;min-height:70px;width:100%}
+body:not(.admin) .pedCard textarea{font-size:20px}
+.recAdm:empty{display:none}.recAdm{margin-top:12px;border-top:1px solid #ffffff22;padding-top:10px}.recAdm li{margin:6px 0}.recAdm button{margin-left:8px}
+.votoCard h3{margin-top:0}.votoOps{display:grid;gap:10px;margin:8px 0 14px}.votoOps button{min-height:58px;font-size:18px;text-align:left;justify-content:flex-start;background:#ffffff10;border:2px solid #f0c14b88;color:#fff;border-radius:14px;padding:8px 16px;position:relative;overflow:hidden}
+.votoOps button.meu{border-color:#2fae5c;background:#1f7a3f55}.votoOps button i{position:absolute;left:0;top:0;bottom:0;background:#f0c14b33;z-index:0}.votoOps button span{position:relative;z-index:1}
+.votoPerg{font-size:20px;font-weight:800;color:#ffd978;margin:6px 0}body:not(.admin) .votoOps button{min-height:66px;font-size:21px}body:not(.admin) .votoPerg{font-size:23px}
+#btnPerg{min-height:52px;font-size:17px;background:linear-gradient(180deg,#e5223f,#a50f26);color:#fff}body:not(.admin) #btnPerg{font-size:23px;min-height:70px;width:100%}
+.pergItem{border:1px solid #ffffff22;border-radius:12px;padding:10px;margin:8px 0}.pergItem textarea{min-height:60px;margin:6px 0}
 </style>
 </head>
 <body>
@@ -384,6 +397,7 @@ body:not(.admin) #fila li:nth-child(n+6),body:not(.admin) #tocadas li:nth-child(
       <div class="bar"><b id="prog"></b></div>
       <div class="ctl">
         <button id="btnPlay">Ouvir ao vivo</button>
+        <a class="zapShare" id="btnShare" href="https://wa.me/?text=Estou%20ouvindo%20a%20R%C3%A1dio%20ECONTEC!%20Ou%C3%A7a%20tamb%C3%A9m%3A%20https%3A%2F%2Fis.gd%2Fradioecontec" target="_blank" rel="noopener">📲 Contar no WhatsApp o que estou ouvindo</a>
         <button class="ghost adm" id="btnSkip" disabled>⏭ Pular (muda para todos)</button>
         <label class="vol">Volume <input id="vol" type="range" min="0" max="1" step="0.05" value="0.8" style="width:110px"></label>
       </div>
@@ -392,6 +406,10 @@ body:not(.admin) #fila li:nth-child(n+6),body:not(.admin) #tocadas li:nth-child(
     <section class="card premAviso" data-ab="inicio" data-aa="-" aria-label="Ouvir sem anúncios do YouTube">
       <div class="premIco" aria-hidden="true">⭐</div>
       <p><b>Ouça sem os anúncios do YouTube!</b> Quem tem <b>YouTube Premium</b> só precisa entrar na sua conta do YouTube neste celular ou computador, no mesmo navegador. Depois, abra a rádio de novo e as músicas tocam sem os anúncios.</p>
+    </section>
+    <section class="card carroAviso" data-ab="inicio" data-aa="-" aria-label="Ouvir no carro">
+      <div class="premIco" aria-hidden="true">🚗</div>
+      <p><b>No carro:</b> conecte o celular pelo Bluetooth ou pelo cabo e aperte <b>Ouvir</b>. O nome da música aparece na tela do carro.</p>
     </section>
     <section class="card pedCard" id="pedir" data-ab="pedir" data-aa="pedir" aria-label="Pedidos">
       <h3>Peça sua música</h3>
@@ -409,18 +427,38 @@ body:not(.admin) #fila li:nth-child(n+6),body:not(.admin) #tocadas li:nth-child(
       <div id="meuPed" class="meuPed" hidden></div>
       <div class="chat" id="chat" aria-live="polite"></div>
     </section>
-    <section class="card pedCard piadaCard" id="piada" data-ab="pedir" data-aa="pedir" aria-label="Hora da Piada">
-      <h3>Mande sua piada</h3>
-      <p class="pedDica">Toda noite, às 8 horas, tem a <b>Hora da Piada</b>. Escreva a sua piada e o nosso locutor conta no ar, falando o seu nome!</p>
-      <label class="pedLbl" for="pjNome">Seu nome</label>
-      <input id="pjNome" placeholder="Seu nome" maxlength="40" autocomplete="off">
-      <label class="pedLbl" for="pjTxt">Sua piada</label>
-      <textarea id="pjTxt" rows="4" maxlength="400" placeholder="Escreva aqui a piada (sem palavrão)"></textarea>
-      <button type="button" id="btnPiada">😂 Enviar a piada</button>
-      <p id="pjMsg" class="pedDica" aria-live="polite"></p>
+    <section class="card pedCard recCard" id="recado" data-ab="pedir" data-aa="pedir" aria-label="Mandar um recado">
+      <h3>💌 Mande um recado</h3>
+      <p class="pedDica">A nossa locutora lê o seu recado no ar, para todos ouvirem: parabéns, saudade, bom dia, um agradecimento…</p>
+      <label class="pedLbl" for="rcNome">1. Escreva o seu nome</label>
+      <input id="rcNome" placeholder="Seu nome" maxlength="40" autocomplete="off">
+      <label class="pedLbl" for="rcPara">2. Para quem é o recado? <small>(não precisa)</small></label>
+      <input id="rcPara" placeholder="Ex.: minha mãe, Dona Maria" maxlength="40" autocomplete="off">
+      <label class="pedLbl" for="rcTxt">3. Escreva o recado</label>
+      <textarea id="rcTxt" rows="3" maxlength="200" placeholder="Ex.: Feliz aniversário, mãe! Te amo muito."></textarea>
+      <button type="button" id="btnRec">💌 Enviar o recado</button>
+      <p id="rcMsg" class="pedDica" aria-live="polite"></p>
+      <div id="recAdm" class="adm recAdm"></div>
+    </section>
+    <section class="card pedCard pergCard" id="pergunta" data-ab="pedir" data-aa="pedir" aria-label="Pergunte ao contador">
+      <h3>❓ Pergunte ao contador</h3>
+      <p class="pedDica">Tem dúvida sobre imposto, MEI, aposentadoria ou a sua empresa? Mande a pergunta. O contador da ECONTEC responde no ar, no Momento Informativo.</p>
+      <label class="pedLbl" for="pgNome">1. Escreva o seu nome</label>
+      <input id="pgNome" placeholder="Seu nome" maxlength="40" autocomplete="off">
+      <label class="pedLbl" for="pgTxt">2. Escreva a sua pergunta</label>
+      <textarea id="pgTxt" rows="3" maxlength="300" placeholder="Ex.: Quem é MEI precisa declarar imposto de renda?"></textarea>
+      <p class="pedDica">Não escreva CPF, CNPJ nem telefone: a pergunta pode ser lida no ar.</p>
+      <button type="button" id="btnPerg">❓ Enviar a pergunta</button>
+      <p id="pgMsg" class="pedDica" aria-live="polite"></p>
     </section>
   </div>
 
+  <section class="card votoCard" id="votar" data-ab="inicio" data-aa="inicio" aria-label="Vote na rádio" hidden>
+    <h3>🗳️ Vote na Rádio ECONTEC</h3>
+    <div id="votoEnq"></div>
+    <div id="votoMus"></div>
+    <p class="pedDica" id="votoMsg" aria-live="polite"></p>
+  </section>
   <section class="card adm" id="transmitir" data-ab="-" data-aa="inicio" aria-label="Transmitir para todos">
     <h3>📡 Transmitir agora para todos</h3>
     <p class="note">Cole um link do YouTube (música, vídeo ou transmissão ao vivo, como jogos) ou um link direto de arquivo .mp3/.mp4. Ou escolha um arquivo do aparelho (mp3 ou mp4, até 15 MB). Começa em poucos segundos para todos os ouvintes. Enquanto toca, a programação fica parada; quando termina, ela continua de onde parou.</p>
@@ -461,6 +499,10 @@ body:not(.admin) #fila li:nth-child(n+6),body:not(.admin) #tocadas li:nth-child(
         <input id="cFb" placeholder="Facebook (nome da página ou link)" maxlength="80" autocomplete="off">
         <input id="cTt" placeholder="TikTok, ex.: @nomedocliente" maxlength="80" autocomplete="off">
         <input id="cSite" placeholder="Site, ex.: www.cliente.com.br" maxlength="80" autocomplete="off">
+        <label for="cAniv">🎂 Aniversário (opcional): dia e mês</label>
+        <input id="cAniv" placeholder="ex.: 25/03" maxlength="5" inputmode="numeric" autocomplete="off">
+        <input id="cAnivNome" placeholder="Nome do aniversariante (vazio = aniversário da empresa)" maxlength="60" autocomplete="off">
+        <p class="note" style="margin:2px 0 0">No dia, a locutora deseja feliz aniversário no ar, às 9h e às 16h.</p>
         <label for="cVid">🎬 Vídeo do anunciante (opcional, link do YouTube)</label>
         <input id="cVid" placeholder="ex.: https://youtu.be/... ou link de um Shorts" maxlength="200" autocomplete="off">
         <p class="note" style="margin:2px 0 0">Com vídeo, no horário do anúncio a rádio mostra o vídeo do cliente para todos (até 60 segundos), com o nome e o WhatsApp na tela.</p>
@@ -471,6 +513,22 @@ body:not(.admin) #fila li:nth-child(n+6),body:not(.admin) #tocadas li:nth-child(
       <p class="note adm">Área do administrador. Tudo o que você adicionar, editar, cancelar ou excluir aqui vale para a rádio de todos os ouvintes em poucos segundos. Anúncio novo ganha sozinho a voz da locutora Francisca em até 2 minutos (etiqueta "Gerando a voz"). Os anúncios antigos continuam com a voz da Betina. Só os anúncios ativos (sem a etiqueta Cancelado) entram nos intervalos.</p>
     </section>
 
+    <section class="card adm" id="pergAdm" data-ab="-" data-aa="anunciantes" aria-label="Perguntas dos ouvintes">
+      <h3>❓ Perguntas dos ouvintes ao contador</h3>
+      <p class="pedDica">Escreva uma resposta curta e toque em "Responder no ar". A locutora lê a pergunta e a resposta no Momento Informativo, durante 7 dias.</p>
+      <div id="pergLista"></div>
+    </section>
+    <section class="card adm" id="enqAdm" data-ab="-" data-aa="anunciantes" aria-label="Enquete do dia">
+      <h3>🗳️ Enquete e música do dia</h3>
+      <p class="pedDica">Todo dia a rádio faz sozinha uma enquete e escolhe 3 músicas para votar. A chamada toca às 10h, 13h e 15h30, a votação vai até 16h30, o resultado toca às 17h e a música mais votada às 17h30. Se quiser, escreva a sua própria enquete (vale para hoje se salvar antes das 9h30; depois disso, para amanhã).</p>
+      <div id="enqHoje" class="note"></div>
+      <label class="pedLbl" for="enqPerg">Pergunta</label>
+      <input id="enqPerg" placeholder="Ex.: Você já declarou o imposto de renda?" maxlength="160" autocomplete="off">
+      <input id="enqOp1" placeholder="Opção 1" maxlength="50" autocomplete="off">
+      <input id="enqOp2" placeholder="Opção 2" maxlength="50" autocomplete="off">
+      <input id="enqOp3" placeholder="Opção 3 (não precisa)" maxlength="50" autocomplete="off">
+      <div class="row"><button type="button" id="btnEnq">Salvar a minha enquete</button></div>
+    </section>
     <section class="card adm" id="infoAdm" data-ab="-" data-aa="anunciantes" aria-label="Informativos contábeis">
       <h3>Informativos contábeis</h3>
       <p class="pedDica">Momento próprio da ECONTEC, fora do intervalo e dos anúncios de clientes: toca sozinho entre duas músicas, cerca de 2 vezes por hora, em ordem sorteada. Cada um começa com "Momento Informativo ECONTEC Contabilidade. Você está atento às mudanças? A ECONTEC te informa:" e termina com o convite para procurar a ECONTEC. A voz (Francisca) fica pronta em poucos minutos depois de salvar.</p>
@@ -612,7 +670,7 @@ let cacheGrade={};
 let AN_PUBS=[];const AN_EC={name:'ECDSA',namedCurve:'P-256'},AN_TOP='radio-econtec-anuncios-q7k2m9x4';
 const REDES_CLI=['ig','fb','tt','site'],REDES_ID={ig:'cIg',fb:'cFb',tt:'cTt',site:'cSite'};
 const limpaRede=v=>String(v).trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?(instagram|tiktok)\.com\/@?/i,'').replace(/[/?#].*$/,'');
-const normA=c=>{const o={nome:String(c.nome||''),txt:String(c.txt||''),logo:String(c.logo||''),zap:String(c.zap||'').replace(/\D/g,''),audio:String(c.audio||'')};for(const k of ['ig','tt','mail','fb','site'])if(c[k])o[k]=String(c[k]).slice(0,80);if(/^[\w-]{11}$/.test(c.vid||'')){o.vid=c.vid;o.vdur=Math.max(10,Math.min(420,Math.round(+c.vdur||30)))}if(c.cancelado)o.cancelado=true;return o};
+const normA=c=>{const o={nome:String(c.nome||''),txt:String(c.txt||''),logo:String(c.logo||''),zap:String(c.zap||'').replace(/\D/g,''),audio:String(c.audio||'')};for(const k of ['ig','tt','mail','fb','site'])if(c[k])o[k]=String(c[k]).slice(0,80);if(/^[\w-]{11}$/.test(c.vid||'')){o.vid=c.vid;o.vdur=Math.max(10,Math.min(420,Math.round(+c.vdur||30)))}if(/^\d{2}\/\d{2}$/.test(c.aniv||'')){o.aniv=c.aniv;if(c.anivNome)o.anivNome=String(c.anivNome).slice(0,60)}if(c.cancelado)o.cancelado=true;return o};
 const idYT=t=>{const m=String(t||'').match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/)||String(t||'').trim().match(/^([\w-]{11})$/);return m?m[1]:''};const VID_MAX=60;
 let anuncios=CLI_PADRAO.map(normA),anTs=-1;
 {const c=store.get('anuncios',null);if(c&&Array.isArray(c.lista)&&c.lista.length){anuncios=c.lista.map(normA);anTs=c.ts||0}}
@@ -815,13 +873,37 @@ function pedsDoDia(d){const ini=d*DIA+FUSO,fim=ini+DIA;const L=Object.values(ped
 let INFO_PADRAO=[];fetch('informativos.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(L=>{if(Array.isArray(L)&&JSON.stringify(L)!==JSON.stringify(INFO_PADRAO)){INFO_PADRAO=L;cacheGrade={};try{renderFila();renderInfoAdm()}catch(e){}}}).catch(()=>{});
 const infoOn=()=>!cfgAtual||cfgAtual.infoOn!==false,infoLista=()=>cfgAtual&&Array.isArray(cfgAtual.info)?cfgAtual.info:INFO_PADRAO;
 /* alimentação automática (26/11): o plantão monta informativos-auto.json todo dia (prazos do mês, 2 novos por semana, notícias da Receita Federal) */
-let INFO_AUTO=[];const autoOn=()=>!cfgAtual||cfgAtual.autoOn!==false,infoTodos=()=>[...new Set(infoLista().concat(autoOn()?INFO_AUTO:[]))];
+let INFO_AUTO=[];const autoOn=()=>!cfgAtual||cfgAtual.autoOn!==false;
+/* respostas do contador (28/11): viram Momento Informativo por 7 dias (o MESMO texto do plantão) */
+const respTxt=r=>'Pergunta do ouvinte '+String(r.nome||'Ouvinte').trim()+': '+String(r.perg).trim().replace(/[?.!\s]*$/,'')+'? Resposta da ECONTEC: '+String(r.resp).trim();
+const respAtivas=()=>{const d0=Math.floor((agora()-FUSO)/DIA);return(cfgAtual&&Array.isArray(cfgAtual.resp)?cfgAtual.resp:[]).filter(r=>r&&r.resp&&r.ts>=(d0-7)*DIA+FUSO)};
+const infoTodos=()=>[...new Set(infoLista().concat(respAtivas().map(respTxt),autoOn()?INFO_AUTO:[]))];
 function carregaInfoAuto(){fetch('informativos-auto.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const L=j&&Array.isArray(j.lista)?j.lista:[];if(JSON.stringify(L)!==JSON.stringify(INFO_AUTO)){INFO_AUTO=L;cacheGrade={};try{renderFila();renderInfoAdm()}catch(e){}}}).catch(()=>{})}
 carregaInfoAuto();setInterval(carregaInfoAuto,30*6e4);
 if(/[?&]teste\b/.test(location.search))window.__inf={lista:()=>infoLista(),on:()=>infoOn(),fake:()=>{for(const x of infoTodos())AUD_GER['inf:'+fnvH(x.trim())]={url:'v/vinheta-numeros.mp3',dur:22};cacheGrade={};cacheViva={}},viva:d=>gradeViva(d).g};
 let homs={};const HOM_HORA=22;
-/* Horários especiais (25/11): 6h oração da manhã + Pai Nosso, 18h agradecimento + Pai Nosso, 20h Hora da Piada (voz masculina Antonio). Entram logo depois da música que estiver tocando. */
-let ESP=null,espSig='';const ESP_H=[[6,'manha'],[18,'tarde'],[20,'piada']],PIADA_SEG=300; /* 26/11: Hora da Piada com no máximo 5 minutos */
+/* Recados dos ouvintes (28/11): o ouvinte manda pelo app, passa pelo filtro, o plantão grava na voz da Francisca (recados.json) e o recado entra logo depois de uma música, para todos */
+const REC_TOP='radio-econtec-recados-q7k2m9x4',REC_MARGEM=4*6e4;let RECS=[],recSig='';
+const recOff=()=>cfgAtual&&Array.isArray(cfgAtual.recOff)?cfgAtual.recOff:[];
+function recsDoDia(d){const ini=d*DIA+FUSO-10*6e4,fim=ini+DIA,off=recOff();return RECS.filter(r=>r&&r.url&&r.dur>0&&r.pronto>=ini&&r.pronto<fim&&!off.includes(r.id)&&!ofensivoBase(r.nome+' '+(r.para||'')+' '+r.txt)).sort((a,b)=>a.pronto-b.pronto||(a.id<b.id?-1:1))}
+function carregaRecs(){fetch('recados.json',{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(!t||t===recSig)return;const j=JSON.parse(t);if(!j||!Array.isArray(j.lista))return;RECS=j.lista;recSig=t;try{store.set('recCache',t)}catch(e){}cacheViva={};try{renderFila();meuRecado();renderRecAdm()}catch(e){}}).catch(()=>{})}
+try{const c=store.get('recCache','');if(c){RECS=JSON.parse(c).lista||[];recSig=c}}catch(e){}
+carregaRecs();setInterval(carregaRecs,30000);
+if(/[?&]teste\b/.test(location.search))window.__rec=L=>{RECS=L;recSig='t'+Date.now();cacheViva={};return gradeViva(Math.floor((agora()-FUSO)/DIA)).g.filter(x=>x.bloco==='recado').map(x=>({id:x.id,t0:x.t0,dur:x.dur}))};
+/* Horários especiais (25/11): 6h oração da manhã + Pai Nosso, 18h agradecimento + Pai Nosso (voz masculina Antonio). Entram logo depois da música que estiver tocando. */
+/* Interatividade (28/11): 9h e 16h aniversariantes; 10h, 13h e 15h30 chamada da enquete e da música do dia; 17h resultado; 17h30 música do dia */
+let INT={dias:{}},intSig='';const INT_FECHA=16.5,diaStr=d=>new Date(d*DIA).toISOString().slice(0,10);
+function carregaInt(){fetch('interativo.json',{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(!t||t===intSig)return;const j=JSON.parse(t);if(!j||!j.dias)return;INT=j;intSig=t;try{store.set('intCache',t)}catch(e){}cacheViva={};try{renderFila();renderVoto();renderEnqAdm()}catch(e){}}).catch(()=>{})}
+try{const c=store.get('intCache','');if(c){INT=JSON.parse(c);intSig=c}}catch(e){}
+carregaInt();setInterval(carregaInt,60000);
+function blocoInt(d,tp){const D=INT.dias&&INT.dias[diaStr(d)];if(!D||!D.aud)return[];const L=[],A=D.aud,it=(a,bloco,rot,tit,sub)=>{if(a&&a.url&&a.dur>0)L.push({k:'esp',url:a.url,dur:Math.round((a.dur+0.3)*10)/10,bloco,rot,titulo:tit,sub})};
+ if(tp==='aniv'||tp==='aniv2')it(A.aniv,'festa','🎉 Aniversariantes do dia','Feliz aniversário!',(D.aniv||[]).map(a=>a.nome||a.emp).join(', '));
+ else if(/^chama/.test(tp))it(A.chama,'votacao','🗳️ Enquete do dia','Vote no app, na tela Ouvir',D.enq?D.enq.perg:'Escolha a música do dia');
+ else if(tp==='resEnq')it(A.resEnq,'votacao','🗳️ Resultado da enquete',D.enq?D.enq.perg:'','Obrigada por votar!');
+ else if(tp==='musDia'&&D.musVenc!=null&&D.mus&&D.mus[D.musVenc]){const m=D.mus[D.musVenc];it(A.musDia,'votacao','🗳️ Música do dia','Escolhida pelos ouvintes',m.titulo+' · '+m.artista);
+  if(/^[\w-]{11}$/.test(m.id))L.push({k:'musica',tr:{id:m.id,tipo:'yt',titulo:m.titulo,artista:m.artista,estilo:'🗳️ Música do dia'},dur:Math.max(60,Math.min(420,+m.dur||PADRAO)),musDia:true})}
+ return L}
+let ESP=null,espSig='';const ESP_H=[[6,'manha'],[18,'tarde']] /* 21/12: Hora da Piada tirada (pedido do usuário) */,HOR_ESP=ESP_H.concat([[9,'aniv'],[10,'chama'],[13,'chama2'],[15.5,'chama3'],[16,'aniv2'],[17,'resEnq'],[17.5,'musDia']]).sort((a,b)=>a[0]-b[0]),PIADA_SEG=300; /* 26/11: Hora da Piada com no máximo 5 minutos */
 function carregaEsp(){fetch('especiais-voz.json',{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(!t||t===espSig)return;ESP=JSON.parse(t);espSig=t;try{store.set('espCache',t)}catch(e){}cacheViva={};try{renderFila()}catch(e){}}).catch(()=>{})}
 try{const c=store.get('espCache','');if(c){ESP=JSON.parse(c);espSig=c}}catch(e){}
 carregaEsp();setInterval(carregaEsp,5*6e4);
@@ -829,21 +911,19 @@ function blocoEsp(d,tipo,ini){if(!ESP)return[];const L=[],pega=(lista,n)=>{const
  const it=(a,rot,tit,sub)=>{if(a&&a.url&&a.dur>0)L.push({k:'esp',url:a.url,dur:Math.round((a.dur+0.3)*10)/10,bloco:tipo,rot,titulo:tit,sub})};
  if(tipo==='manha'||tipo==='tarde'){const M=tipo==='manha',rot=M?'🙏 Oração da manhã':'🙏 Oração do fim da tarde',sub=M?'Pedindo a Deus um bom dia':'Agradecendo pelo dia abençoado';
   it(pega(M?'manhaAbre':'tardeAbre',d),rot,'Momento de Oração',sub);it(pega(tipo,d),rot,'Momento de Oração',sub);it(ESP.paiNosso,rot,'Pai Nosso','Rezando juntos');it(pega(M?'manhaFecha':'tardeFecha',d),rot,'Momento de Oração','Amém!');return L}
- const rot='😂 Hora da Piada';it(pega('piadaAbre',d),rot,'Hora da Piada','Rádio ECONTEC');let s=L.reduce((a,x)=>a+x.dur,0);
- const fecha=pega('piadaFecha',d),fd=fecha?fecha.dur:0;
- for(const p of (ESP.ouvintes||[]).filter(p=>p.ts<ini-18e5&&p.ts>=ini-DIA-18e5&&!ofensivoBase(p.nome+' '+p.txt)).sort((a,b)=>a.ts-b.ts)){if(s+fd>PIADA_SEG+30)break;it(p,rot,'Piada de '+p.nome,p.txt);s+=p.dur+0.3}
- const P=(ESP.piadas||[]).filter(Boolean);for(let n=0;P.length&&s+fd<PIADA_SEG&&n<P.length;n++){const a=P[(d*37+n)%P.length];it(a,rot,'Hora da Piada','Mande a sua piada pelo app!');s+=a.dur+0.3}
- it(fecha,rot,'Hora da Piada','Volta amanhã, às 20h');return L}
+ return L}
 function gradeViva(d,prev){
  const hom=homs[d]&&homs[d].artista&&homs[d].faixas&&homs[d].faixas.length?homs[d]:null;
- const reqs=pedsDoDia(d),sig=reqs.map(p=>p.id).join(',')+'|'+(hom?hom.faixas.length:0)+'|'+espSig.length+espSig.slice(-40);const c=cacheViva[d];if(c&&c.sig===sig&&c.base===grade(d))return c;
+ const reqs=pedsDoDia(d),recs=recsDoDia(d),sig=reqs.map(p=>p.id).join(',')+'|'+(hom?hom.faixas.length:0)+'|'+espSig.length+espSig.slice(-40)+'|'+recs.map(r=>r.id).join(',')+'|'+intSig.length+intSig.slice(-60);const c=cacheViva[d];if(c&&c.sig===sig&&c.base===grade(d))return c;
  let tocados=new Set();if(prev!==false&&reqs.some(p=>p.ts<d*DIA+FUSO)){const a=gradeViva(d-1,false);tocados=a.tocados}
  const fila=reqs.filter(p=>!tocados.has(p.id)),base=grade(d),out=[],toc=new Set();let real=d*DIA+FUSO,k=0,homFeito=!hom;const homIni=d*DIA+FUSO+HOM_HORA*36e5;
  const jaPed=new Map();
- let ie=0;
+ let ie=0,kr=0;
  for(let gi=0;gi<base.length;gi++){const g=base[gi];if(g.k==='musica'&&g.tr&&jaPed.has(g.tr.id)&&real-jaPed.get(g.tr.id)<90*6e4)continue;out.push(Object.assign({},g,{t0:real}));real+=g.dur*1000;
-  while(ie<ESP_H.length&&real>=d*DIA+FUSO+ESP_H[ie][0]*36e5&&(g.k==='musica'||!base[gi+1]||base[gi+1].k==='musica')){const [h,tp]=ESP_H[ie++];if(real>d*DIA+FUSO+(h+1)*36e5)continue;blocoEsp(d,tp,d*DIA+FUSO+h*36e5).forEach((x,n)=>{out.push(Object.assign(x,{t0:real,id:'e:'+d+':'+tp+':'+n}));real+=x.dur*1000})}
+  while(ie<HOR_ESP.length&&real>=d*DIA+FUSO+HOR_ESP[ie][0]*36e5&&(g.k==='musica'||!base[gi+1]||base[gi+1].k==='musica')){const [h,tp]=HOR_ESP[ie++];if(real>d*DIA+FUSO+(h+1)*36e5)continue;(ESP_H.some(x=>x[1]===tp)?blocoEsp(d,tp,d*DIA+FUSO+h*36e5):blocoInt(d,tp)).forEach((x,n)=>{out.push(Object.assign(x,{t0:real,id:'e:'+d+':'+tp+':'+n}));real+=x.dur*1000})}
   if(g.k==='musica'&&!g.hom)while(k<fila.length&&fila[k].ts+PED_MARGEM<=real){const p=fila[k++];const dur=PED_INTRO+p.dur+PED_VIN;out.push({k:'pedido',p,t0:real,dur,id:'p:'+p.id});toc.add(p.id);jaPed.set(p.tr.id,real);real+=dur*1000}
+  /* recados prontos: no máximo 2 depois de cada música */
+  if(g.k==='musica'&&!g.hom)for(let n=0;n<2&&kr<recs.length&&recs[kr].pronto+REC_MARGEM<=real;n++){const r=recs[kr++],dur=Math.round((r.dur+0.4)*10)/10;out.push({k:'esp',bloco:'recado',url:r.url,dur,rec:r,rot:'💌 Recado de ouvinte',titulo:'Recado de '+r.nome+(r.para?' para '+r.para:''),sub:r.txt,t0:real,id:'r:'+r.id});real+=dur*1000}
   if(!homFeito&&real>=homIni){homFeito=true;const vu=VINHETAS[1]||VINHETAS[0];
    out.push({k:'vin',url:vu,dur:DV[vu]||11,t0:real,id:'h:'+d+':v',hom});real+=(DV[vu]||11)*1000;
    hom.faixas.forEach((f,i)=>{const dur=Math.max(60,Math.min(420,+f.dur||PADRAO));out.push({k:'musica',tr:{id:f.id,tipo:'yt',titulo:f.titulo,artista:f.artista,estilo:'Homenagem'},dur,t0:real,id:'h:'+d+':'+i,hom,maisPedida:!!f.maisPedida});real+=dur*1000;
@@ -908,7 +988,7 @@ function renderFila(){
   if(ehIv(x)){let b=j,ads=[],hr=false,ofc='';while(b<g.length&&ehIv(g[b])){const n=nomeAd(g[b]);if(n&&!ads.includes(n))ads.push(n);if(g[b].k==='hora'){hr=true;ofc=g[b].cli?g[b].cli.nome:''}b++}const ad=ads.join(' e ');const aqui=i>=j&&i<b;
    linhas.push(`<li class="iv${aqui?' agora':''}"${aqui?' data-agora="1"':''}><span><b>${ad?'📢 Intervalo':'🕒 Intervalo'}</b> · vinheta${hr&&ad?', hora certa':hr?' e hora certa':''}${hr&&ofc?' (oferecimento '+esc(ofc)+')':''}${ad?(ads.length>1?' e anúncios de ':' e anúncio de ')+esc(ad):''}</span><span class="tag">${aqui?'▶ agora':hhmm(x.t0)}</span></li>`);j=b-1;continue}
   if(x.k==='info'){linhas.push(`<li class="iv${agoraX&&j===i?' agora':''}"${agoraX&&j===i?' data-agora="1"':''}><span><b>${x.natal?'🎄 Mensagem de Natal':'📘 Momento Informativo'}</b> · ECONTEC Contabilidade</span><span class="tag">${agoraX&&j===i?'▶ agora':hhmm(x.t0)}</span></li>`);continue}
-  if(x.k==='esp'){let b=j;while(b<g.length&&g[b].k==='esp'&&g[b].bloco===x.bloco)b++;const aqui=i>=j&&i<b;linhas.push(`<li class="iv${aqui?' agora':''}"${aqui?' data-agora="1"':''}><span><b>${x.bloco==='piada'?'😂 Hora da Piada':'🙏 Momento de Oração'}</b> · ${x.bloco==='piada'?'piadas dos ouvintes e da rádio':x.bloco==='manha'?'pedindo um bom dia e rezando o Pai Nosso':'agradecendo o dia e rezando o Pai Nosso'}</span><span class="tag">${aqui?'▶ agora':hhmm(x.t0)}</span></li>`);j=b-1;continue}
+  if(x.k==='esp'){let b=j;while(b<g.length&&g[b].k==='esp'&&g[b].bloco===x.bloco)b++;const aqui=i>=j&&i<b;linhas.push(`<li class="iv${aqui?' agora':''}"${aqui?' data-agora="1"':''}><span><b>${x.bloco==='festa'?'🎉 Aniversariantes do dia':x.bloco==='votacao'?esc(x.rot):x.bloco==='recado'?'💌 Recado':x.bloco==='piada'?'😂 Hora da Piada':'🙏 Momento de Oração'}</b> · ${x.bloco==='festa'?'feliz aniversário!':x.bloco==='votacao'?esc(x.sub||''):x.bloco==='recado'?'de '+esc(x.rec.nome)+(x.rec.para?' para '+esc(x.rec.para):'')+(b-j>1?' e mais '+(b-j-1):''):x.bloco==='piada'?'piadas dos ouvintes e da rádio':x.bloco==='manha'?'pedindo um bom dia e rezando o Pai Nosso':'agradecendo o dia e rezando o Pai Nosso'}</span><span class="tag">${aqui?'▶ agora':hhmm(x.t0)}</span></li>`);j=b-1;continue}
   if(x.k==='pedido')linhas.push(`<li class="ped${agoraX?' agora':''}"${agoraX?' data-agora="1"':''}><span><b>${esc(x.p.tr.titulo)}</b> · ${esc(x.p.tr.artista)}</span><span class="tag">${agoraX?'▶ tocando agora':hhmm(x.t0)} · pedido de ${deQuem(x.p)}</span></li>`);
   else if(x.k==='musica')linhas.push(`<li${agoraX?' class="agora" data-agora="1"':''}><span><b>${esc(x.tr.titulo)}</b> · ${esc(x.tr.artista)}</span><span class="tag">${agoraX?'▶ tocando agora':hhmm(x.t0)} · ${x.hom?'🏆 Homenagem':esc(x.tr.estilo)}</span></li>`);
  }
@@ -916,6 +996,10 @@ function renderFila(){
 }
 function mostra(kind,title,who,logo,zap){const z=$('npZap');if(zap){z.hidden=false;z.href=zapLink(zap);z.textContent='Chamar '+title.replace(/ Contabilidade$/,'')+' no WhatsApp: '+zapFmt(zap)}else z.hidden=true;$('npKind').textContent=kind;$('npTitle').textContent=title;$('npWho').textContent=who;
  const L=$('npLogo');L.classList.toggle('e3d',!logo);L.classList.toggle('marca',/e-econtec/.test(logo||''));L.classList.toggle('capa',/ytimg/.test(logo||''));document.querySelector('.deck').style.setProperty('--capa',/ytimg/.test(logo||'')?`url(${logo})`:'none');atualizaMini(kind,title,who,logo);L.innerHTML=logo?`<img src="${esc(logo)}" alt="">`:`<b>${esc((title||'E').replace(/^Rádio\s+/,'').replace(/^Obrigad[oa],?\s*/,'').trim()[0]||'E')}</b>`}
+/* botão "Contar no WhatsApp": leva a música que está tocando agora e o link da rádio */
+function compartilha(){const b=$('btnShare');if(!b)return;let it=null;try{it=itemAtual||noAr(agora()).it}catch(e){}const tr=it&&(it.k==='pedido'?it.p.tr:it.k==='musica'?it.tr:null);
+ const t=tr&&tr.titulo?`Estou ouvindo "${tr.titulo}"${tr.artista?', de '+tr.artista:''}, na Rádio ECONTEC! 🎶 Ouça também: https://is.gd/radioecontec`:'Estou ouvindo a Rádio ECONTEC! 🎶 Música boa o dia inteiro. Ouça também: https://is.gd/radioecontec';b.href='https://wa.me/?text='+encodeURIComponent(t)}
+$('btnShare').addEventListener('click',compartilha);$('btnShare').addEventListener('touchstart',compartilha,{passive:true});$('btnShare').addEventListener('mouseenter',compartilha);
 const prog=p=>$('prog').style.width=(Math.max(0,Math.min(1,p))*100).toFixed(1)+'%';
 function espera(ms,bed){return new Promise(res=>{const stop=bed&&ms>2500?fundo():null;let done=false;const fim=()=>{if(done)return;done=true;clearTimeout(t);if(stop)stop();res()};const t=setTimeout(fim,Math.max(0,ms));cancelar=fim})}
 function horaFalada(ms){const x=new Date(ms-FUSO);return['v/h/'+String(x.getUTCHours()).padStart(2,'0')+'.mp3','v/m/'+String(x.getUTCMinutes()).padStart(2,'0')+'.mp3']}
@@ -1116,8 +1200,6 @@ async function enviarPedido(){if(enviando)return;const nome=$('pNome').value.tri
 
 /* Botões "Peça sua música": levam direto ao pedido */
 try{const mn=store.get('meuNome','');if(mn&&!$('pNome').value)$('pNome').value=mn}catch(e){}
-/* Hora da Piada: o ouvinte manda a piada (passa pelo filtro); o plantão grava na voz do locutor e ela entra às 20h do dia seguinte ao envio (ou do mesmo dia, se mandou antes das 20h) */
-try{const mn=store.get('meuNome','');if(mn)$('pjNome').value=mn}catch(e){}
 function renderInfoAdm(){if(!ADMIN||!$('infoTxt'))return;const L=infoLista();if(document.activeElement!==$('infoTxt'))$('infoTxt').value=L.join('\n');if(document.activeElement!==$('infoOn'))$('infoOn').checked=infoOn();
  const pr=L.filter(x=>AUD_GER['inf:'+fnvH(x.trim())]).length;if(document.activeElement!==$('autoOn'))$('autoOn').checked=autoOn();$('autoCont').textContent='Entraram sozinhos hoje: '+INFO_AUTO.length+(autoOn()?'':' (desligado)');$('autoLista').innerHTML=INFO_AUTO.map(x=>'<li>'+esc(x)+'</li>').join('');
  $('infoCont').textContent=L.length+' informativos'+(cfgAtual&&Array.isArray(cfgAtual.info)?'':' (lista padrão)')+' · '+pr+' com a voz pronta'+(pr<L.length?' (o resto fica pronto em poucos minutos)':'')}
@@ -1126,13 +1208,74 @@ $('btnInfo').addEventListener('click',async()=>{if(!ADMIN||publicando)return;con
  const c=normCfg(Object.assign({},cfgAtual,{infoOn:$('infoOn').checked,autoOn:$('autoOn').checked,info:L}));await publica(anuncios.map(x=>Object.assign({},x)),L.length+' informativos salvos'+(c.infoOn?'':' (desligados)')+'.',c)});
 $('autoOn').addEventListener('change',async()=>{if(!ADMIN||publicando)return;const c=normCfg(Object.assign({},cfgAtual,{autoOn:$('autoOn').checked}));if(!await publica(anuncios.map(x=>Object.assign({},x)),'Alimentação automática '+(c.autoOn?'ligada':'desligada')+'.',c))$('autoOn').checked=autoOn()});
 $('btnInfoPad').addEventListener('click',async()=>{if(!ADMIN||publicando)return;const c=normCfg(Object.assign({},cfgAtual,{infoOn:$('infoOn').checked,autoOn:$('autoOn').checked}));c.info=null;delete c.info;await publica(anuncios.map(x=>Object.assign({},x)),'Lista padrão de informativos de volta.',c)});
-$('btnPiada').addEventListener('click',async()=>{const nome=$('pjNome').value.trim().slice(0,40)||'Ouvinte',txt=$('pjTxt').value.trim().replace(/\s+/g,' ').slice(0,400),msg=$('pjMsg');
- if(txt.length<15){msg.textContent='Escreva a piada inteira, por favor.';return}
- if(ofensivo(nome+' '+txt)){msg.textContent='Essa piada tem palavras que não podem tocar na rádio. Tente outra, por favor!';return}
- $('btnPiada').disabled=true;msg.textContent='Enviando…';
- try{const r=await fetch('https://ntfy.sh/radio-econtec-piadas-q7k2m9x4',{method:'POST',body:JSON.stringify({nome,txt})});if(!r.ok)throw 0;if(nome!=='Ouvinte')store.set('meuNome',nome);$('pjTxt').value='';
-  const x=new Date(agora()-FUSO),hm=x.getUTCHours()*60+x.getUTCMinutes();msg.textContent='Obrigado, '+nome+'! A sua piada vai ao ar na Hora da Piada '+(hm<19*60+30?'de hoje, às 8 da noite.':'de amanhã, às 8 da noite.')}
- catch(e){msg.textContent='Não deu para enviar agora. Tente de novo daqui a pouco.'}$('btnPiada').disabled=false});
+try{const mn=store.get('meuNome','');if(mn)$('rcNome').value=mn}catch(e){}
+$('btnRec').addEventListener('click',async()=>{const nome=limpaN($('rcNome').value).slice(0,40),para=limpaN($('rcPara').value).slice(0,40),txt=$('rcTxt').value.trim().replace(/\s+/g,' ').slice(0,200),msg=$('rcMsg');
+ if(!nome){msg.textContent='Escreva o seu nome, por favor.';$('rcNome').focus();return}
+ if(txt.length<5){msg.textContent='Escreva o recado, por favor.';$('rcTxt').focus();return}
+ if(ofensivo(nome+' '+para+' '+txt)||/https?:|www\.|\.com\b/i.test(txt)){msg.textContent='Esse recado tem palavras ou links que não podem ir ao ar. Escreva de outro jeito, por favor!';return}
+ const ult=+store.get('recUlt',0)||0;if(Date.now()-ult<5*6e4){msg.textContent='Você acabou de mandar um recado. Espere uns minutinhos para mandar outro.';return}
+ $('btnRec').disabled=true;msg.textContent='Enviando…';
+ try{const r=await fetch('https://ntfy.sh/'+REC_TOP,{method:'POST',body:JSON.stringify({nome,para,txt})});if(!r.ok)throw 0;const m=await r.json();store.set('meuNome',nome);store.set('recUlt',Date.now());store.set('meuRec',m.id);$('rcTxt').value='';$('rcPara').value='';
+  msg.textContent='Obrigada, '+nome+'! O seu recado vai ao ar em poucos minutos, logo depois de uma música. Fique ouvindo!'}
+ catch(e){msg.textContent='Não deu para enviar agora. Tente de novo daqui a pouco.'}$('btnRec').disabled=false});
+/* avisa quem mandou a hora que o recado toca */
+function meuRecado(){const id=store.get('meuRec','');if(!id)return;const ms=agora(),d=Math.floor((ms-FUSO)/DIA);let it=null;for(const x of [d,d+1]){it=gradeViva(x).g.find(i=>i.id==='r:'+id);if(it)break}if(!it)return;
+ const nome=it.rec.nome;$('rcMsg').textContent=it.t0+it.dur*1000<ms?'✔ O seu recado já foi ao ar. Obrigada, '+nome+'!':it.t0<=ms?'▶ O seu recado está no ar agora!':'💌 O seu recado toca às '+hhmm(it.t0)+'. Fique ouvindo!';if(it.t0+it.dur*1000<ms-36e5)store.set('meuRec','')}
+setInterval(()=>{try{meuRecado()}catch(e){}},20000);
+/* administrador: lista dos recados de hoje e botão para tirar um do ar */
+function renderRecAdm(){const el=$('recAdm');if(!ADMIN||!el)return;const ms=agora(),d=Math.floor((ms-FUSO)/DIA),off=recOff(),g=gradeViva(d).g;
+ const L=RECS.filter(r=>r&&ms-r.ts<DIA).sort((a,b)=>b.ts-a.ts).slice(0,30);
+ el.innerHTML=L.length?'<h4>💌 Recados de hoje</h4><ul>'+L.map(r=>{const it=g.find(i=>i.id==='r:'+r.id),q=off.includes(r.id)?'🚫 tirado do ar':it?(it.t0<=ms?'já foi ao ar '+hhmm(it.t0):'toca às '+hhmm(it.t0)):'na fila';
+  return `<li><b>${esc(r.nome)}</b>${r.para?' para '+esc(r.para):''}: ${esc(r.txt)} <small>(${q})</small>${off.includes(r.id)?'':`<button type="button" class="lite" data-recoff="${esc(r.id)}">🚫 Tirar do ar</button>`}</li>`}).join('')+'</ul>':'<p class="note">Nenhum recado de ouvinte hoje.</p>'}
+$('recAdm').addEventListener('click',async e=>{const id=e.target.dataset.recoff;if(!id||!ADMIN||publicando)return;const c=normCfg(Object.assign({},cfgAtual,{recOff:recOff().concat(id).slice(-200)}));if(await publica(anuncios.map(x=>Object.assign({},x)),'Recado tirado do ar.',c))renderRecAdm()});
+if(ADMIN){setInterval(()=>{try{renderRecAdm()}catch(e){}},30000);setTimeout(()=>{try{renderRecAdm()}catch(e){}},2500)}
+/* ---------- Votação (28/11): enquete do dia e música do dia, na tela Ouvir ---------- */
+const VOTO_TOP='radio-econtec-votos-q7k2m9x4';const meuAp=()=>{let a=store.get('apId','');if(!a){a=Math.random().toString(36).slice(2,12)+Date.now().toString(36);store.set('apId',a)}return a};
+function renderVoto(){const box=$('votar');if(!box)return;const ms=agora(),d=Math.floor((ms-FUSO)/DIA),dia=diaStr(d),D=INT.dias&&INT.dias[dia];if(!D||(!D.enq&&!(D.mus||[]).length)){box.hidden=true;return}box.hidden=false;
+ const hr=(ms-d*DIA-FUSO)/36e5,aberto=hr<INT_FECHA,meus=store.get('votos',{})[dia]||{};
+ const ops=(q,L,lab)=>{const c=(D.votos&&D.votos[q])||[0,0,0],tot=c.reduce((a,b)=>a+b,0),mostra=meus[q]!=null||!aberto;
+  return '<div class="votoOps">'+L.map((t,i)=>`<button type="button" data-vq="${q}" data-vo="${i}" class="${meus[q]===i?'meu':''}"${!aberto||meus[q]!=null?' disabled':''}>${mostra&&tot?`<i style="width:${Math.round(c[i]*100/tot)}%"></i>`:''}<span>${meus[q]===i?'✔ ':''}${esc(lab(t))}${mostra&&tot?' · '+Math.round(c[i]*100/tot)+'%':''}</span></button>`).join('')+'</div>'};
+ $('votoEnq').innerHTML=D.enq?`<p class="votoPerg">1. ${esc(D.enq.perg)}</p>`+ops('enq',D.enq.ops,t=>t):'';
+ const mv=D.mus||[];$('votoMus').innerHTML=mv.length?`<p class="votoPerg">${D.enq?'2. ':''}Escolha a música do dia (a mais votada toca às 17h30):</p>`+ops('mus',mv,m=>m.titulo+' · '+m.artista):'';
+ const fim=D.musVenc!=null&&mv[D.musVenc];$('votoMsg').textContent=aberto?(Object.keys(meus).length?'Obrigada pelo voto! O resultado sai às 17h na rádio.':'Toque numa resposta para votar. A votação vai até as 16h30.'):fim?`Votação encerrada. A música do dia é "${fim.titulo}", de ${fim.artista}, às 17h30. Amanhã tem votação nova!`:'Votação encerrada. O resultado sai às 17h na rádio.'}
+$('votar').addEventListener('click',async e=>{const b=e.target.closest('button[data-vq]');if(!b||b.disabled)return;const q=b.dataset.vq,op=+b.dataset.vo,ms=agora(),d=Math.floor((ms-FUSO)/DIA),dia=diaStr(d);
+ const V=store.get('votos',{});V[dia]=V[dia]||{};if(V[dia][q]!=null)return;b.disabled=true;
+ try{const r=await fetch('https://ntfy.sh/'+VOTO_TOP,{method:'POST',body:JSON.stringify({dia,q,op,ap:meuAp()})});if(!r.ok)throw 0;V[dia][q]=op;for(const k of Object.keys(V))if(k<diaStr(d-3))delete V[k];store.set('votos',V);
+  const D=INT.dias[dia];if(D&&D.votos&&D.votos[q])D.votos[q][op]++;}catch(err){$('votoMsg').textContent='Não deu para votar agora. Tente de novo daqui a pouco.';b.disabled=false;return}renderVoto()});
+setInterval(()=>{try{renderVoto()}catch(e){}},30000);setTimeout(()=>{try{renderVoto()}catch(e){}},800);
+/* ---------- Pergunte ao contador ---------- */
+try{const mn=store.get('meuNome','');if(mn)$('pgNome').value=mn}catch(e){}
+$('btnPerg').addEventListener('click',async()=>{const nome=limpaN($('pgNome').value).slice(0,40)||'Ouvinte',perg=$('pgTxt').value.trim().replace(/\s+/g,' ').slice(0,300),msg=$('pgMsg');
+ if(perg.length<8){msg.textContent='Escreva a sua pergunta, por favor.';$('pgTxt').focus();return}
+ if(ofensivo(nome+' '+perg)){msg.textContent='A pergunta tem palavras que não podem ir ao ar. Escreva de outro jeito, por favor!';return}
+ $('btnPerg').disabled=true;msg.textContent='Enviando…';
+ try{const r=await fetch('https://ntfy.sh/radio-econtec-perguntas-q7k2m9x4',{method:'POST',body:JSON.stringify({nome,perg})});if(!r.ok)throw 0;if(nome!=='Ouvinte')store.set('meuNome',nome);$('pgTxt').value='';
+  msg.textContent='Obrigada, '+nome+'! O contador da ECONTEC vai responder no ar, no Momento Informativo. Fique ouvindo!'}
+ catch(e){msg.textContent='Não deu para enviar agora. Tente de novo daqui a pouco.'}$('btnPerg').disabled=false});
+/* administrador: perguntas recebidas e resposta que vai ao ar */
+let PERGS=[];async function carregaPerg(){if(!ADMIN)return;const L=[];try{const a=await fetch('perguntas.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():[]);if(Array.isArray(a))L.push(...a)}catch(e){}
+ try{const t=await fetch('https://ntfy.sh/radio-econtec-perguntas-q7k2m9x4/json?poll=1&since=12h',{cache:'no-store'}).then(r=>r.text());for(const ln of t.split('\n')){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch(e){continue}if(m.event!=='message'||L.some(x=>x.id===m.id))continue;try{const q=JSON.parse(m.message);if(q&&q.perg&&!ofensivo((q.nome||'')+' '+q.perg))L.push({id:m.id,ts:m.time*1000,nome:limpaN(q.nome)||'Ouvinte',perg:String(q.perg).slice(0,300)})}catch(e){}}}catch(e){}
+ PERGS=L.sort((a,b)=>b.ts-a.ts);renderPerg()}
+function renderPerg(){const el=$('pergLista');if(!ADMIN||!el)return;const R=(cfgAtual&&cfgAtual.resp)||[],ocultas=store.get('pergOcultas',[]);if(el.contains(document.activeElement))return;
+ const L=PERGS.filter(q=>!ocultas.includes(q.id)).slice(0,30);
+ el.innerHTML=L.length?L.map(q=>{const r=R.find(x=>x.id===q.id);return `<div class="pergItem"><b>${esc(q.nome)}</b> <small>${new Date(q.ts).toLocaleDateString('pt-BR')}</small><p>${esc(q.perg)}</p>`+(r?`<p>✅ <b>Resposta no ar:</b> ${esc(r.resp)}</p><button type="button" class="lite" data-pgtira="${esc(q.id)}">Tirar a resposta do ar</button>`:`<textarea data-pgtxt="${esc(q.id)}" maxlength="500" placeholder="Resposta curta (a locutora lê no ar)"></textarea><button type="button" data-pgresp="${esc(q.id)}">🎙️ Responder no ar</button> <button type="button" class="lite" data-pgoculta="${esc(q.id)}">Dispensar</button>`)+'</div>'}).join(''):'<p class="note">Nenhuma pergunta dos ouvintes ainda.</p>'}
+$('pergLista').addEventListener('click',async e=>{const d=e.target.dataset;if(!ADMIN||publicando)return;
+ if(d.pgoculta){const v=store.get('pergOcultas',[]);v.push(d.pgoculta);store.set('pergOcultas',v.slice(-300));e.target.blur();renderPerg();return}
+ if(d.pgtira){const c=normCfg(Object.assign({},cfgAtual,{resp:((cfgAtual&&cfgAtual.resp)||[]).filter(x=>x.id!==d.pgtira)}));e.target.blur();await publica(anuncios.map(x=>Object.assign({},x)),'Resposta tirada do ar.',c);renderPerg();return}
+ if(d.pgresp){const q=PERGS.find(x=>x.id===d.pgresp),ta=document.querySelector(`[data-pgtxt="${CSS.escape(d.pgresp)}"]`),resp=(ta&&ta.value||'').trim().replace(/\s+/g,' ');if(!q)return;
+  if(resp.length<10){bot('Escreva a resposta antes de tocar em Responder.',true);return}if(ofensivo(resp)){bot('A resposta tem palavras bloqueadas pelo filtro.',true);return}
+  const c=normCfg(Object.assign({},cfgAtual,{resp:((cfgAtual&&cfgAtual.resp)||[]).filter(x=>x.id!==q.id).concat({id:q.id,ts:Date.now(),nome:q.nome,perg:q.perg,resp}).slice(-40)}));e.target.blur();
+  if(await publica(anuncios.map(x=>Object.assign({},x)),'Resposta publicada. A voz fica pronta em poucos minutos e entra no Momento Informativo.',c))renderPerg()}});
+if(ADMIN){setTimeout(carregaPerg,1800);setInterval(carregaPerg,2*60000)}
+/* administrador: enquete do dia */
+function renderEnqAdm(){if(!ADMIN||!$('enqHoje'))return;const ms=agora(),d=Math.floor((ms-FUSO)/DIA),D=INT.dias&&INT.dias[diaStr(d)];
+ if(!D){$('enqHoje').textContent='A enquete de hoje é preparada sozinha logo depois da meia-noite.';return}const c=(D.votos||{});const tx=(L,cc)=>L.map((t,i)=>esc(t)+' ('+((cc||[])[i]||0)+')').join(' · ');
+ $('enqHoje').innerHTML=(D.enq?`<b>Enquete de hoje${D.enq.adm?' (a sua)':''}:</b> ${esc(D.enq.perg)}<br>${tx(D.enq.ops,c.enq)}<br>`:'')+((D.mus||[]).length?`<b>Música do dia:</b> ${tx(D.mus.map(m=>m.titulo+' · '+m.artista),c.mus)}`:'')+(D.musVenc!=null?`<br>🏆 Vencedora: ${esc(D.mus[D.musVenc].titulo)}, toca às 17h30`:'')+(D.aniv&&D.aniv.length?`<br>🎂 Aniversariantes de hoje: ${D.aniv.map(a=>esc(a.nome||a.emp)).join(', ')}`:'')}
+$('btnEnq').addEventListener('click',async()=>{if(!ADMIN||publicando)return;const perg=$('enqPerg').value.trim(),ops=['enqOp1','enqOp2','enqOp3'].map(i=>$(i).value.trim()).filter(Boolean);
+ if(perg.length<8||ops.length<2){bot('Escreva a pergunta e pelo menos 2 opções.',true);return}if(ofensivo(perg+' '+ops.join(' '))){bot('A enquete tem palavras bloqueadas pelo filtro.',true);return}
+ const ms=agora(),d=Math.floor((ms-FUSO)/DIA),hoje=(ms-d*DIA-FUSO)/36e5<9.5,dia=diaStr(hoje?d:d+1);
+ const c=normCfg(Object.assign({},cfgAtual,{enq:{dia,perg,ops}}));if(await publica(anuncios.map(x=>Object.assign({},x)),'Enquete salva para '+(hoje?'hoje':'amanhã')+'.',c)){['enqPerg','enqOp1','enqOp2','enqOp3'].forEach(i=>$(i).value='')}});
+if(ADMIN){setTimeout(renderEnqAdm,2000);setInterval(renderEnqAdm,60000)}
 document.querySelectorAll('[data-pedir]').forEach(b=>b.addEventListener('click',()=>{vaiAba('pedir');history.replaceState(null,'','#pedir');const c=document.querySelector('.pedCard');c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.add('destaque');setTimeout(()=>c.classList.remove('destaque'),2200);setTimeout(()=>{const n=$('pNome');(n.value.trim()?$('pMus'):n).focus({preventScroll:true})},500)}));
 try{const vis=new Set();const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target));document.body.classList.toggle('pedVisivel',vis.size>0)},{threshold:.25});io.observe(document.querySelector('.pedCard'));io.observe(document.querySelector('.heroPed'))}catch(e){}
 $('btnPed').addEventListener('click',enviarPedido);$('fPed').addEventListener('submit',e=>{e.preventDefault();enviarPedido()});$('fPed').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='file'){e.preventDefault();enviarPedido()}});
@@ -1188,7 +1331,7 @@ $('clientes').addEventListener('click',async e=>{if(!ADMIN||publicando)return;co
  if(d.exc!==undefined){const b=e.target;if(!b.classList.contains('conf')){b.classList.add('conf');b.textContent='Confirmar exclusão?';setTimeout(()=>{if(b.isConnected){b.classList.remove('conf');b.textContent='Excluir'}},4000);return}
   const i=+d.exc,c=L[i];if(!c)return;if(editando===i)fechaEdicao();L.splice(i,1);await publica(L,'Anúncio de '+c.nome+' excluído.');return}
  if(d.ed!==undefined){const i=+d.ed,c=anuncios[i];if(!c)return;editando=i;
-  $('cNome').value=c.nome;$('cTxt').value=c.txt;$('cZap').value=c.zap?zapFmt(c.zap):'';$('cVid').value=c.vid?'https://youtu.be/'+c.vid:'';for(const k of REDES_CLI)$(REDES_ID[k]).value=c[k]||'';$('btnCli').textContent='Salvar alterações';$('fCliTit').textContent='Editando: '+c.nome;$('btnCliCanc').hidden=false;
+  $('cNome').value=c.nome;$('cTxt').value=c.txt;$('cZap').value=c.zap?zapFmt(c.zap):'';$('cVid').value=c.vid?'https://youtu.be/'+c.vid:'';$('cAniv').value=c.aniv||'';$('cAnivNome').value=c.anivNome||'';for(const k of REDES_CLI)$(REDES_ID[k]).value=c[k]||'';$('btnCli').textContent='Salvar alterações';$('fCliTit').textContent='Editando: '+c.nome;$('btnCliCanc').hidden=false;
   $('fCli').scrollIntoView({behavior:'smooth',block:'center'});$('cTxt').focus()}});
 function fechaEdicao(){editando=null;cadUsando=null;$('fCli').reset();$('btnCli').textContent='Adicionar anúncio';$('fCliTit').textContent='Novo anúncio';$('btnCliCanc').hidden=true}
 $('btnCliCanc').addEventListener('click',fechaEdicao);
@@ -1221,10 +1364,12 @@ if(ADMIN){setTimeout(carregaPre,1600);setInterval(carregaPre,5*60000)}
 function reduzLogo(f){return new Promise(ok=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,160/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);ok(cv.toDataURL('image/png'))};im.onerror=()=>ok('');im.src=r.result};r.onerror=()=>ok('');r.readAsDataURL(f)})}
 async function enviarCli(){if(!ADMIN||publicando)return;const nome=$('cNome').value.trim(),txt=$('cTxt').value.trim();if(!nome||!txt){bot('Para salvar um anúncio, preencha o nome do cliente e o texto.',true);return}const zap=$('cZap').value.replace(/\D/g,''),f=$('cLogo').files[0];const redes={};for(const k of REDES_CLI)redes[k]=$(REDES_ID[k]).value.trim().slice(0,80);
  if(ofensivo(txt)){alertMsg('O texto do anúncio tem palavras bloqueadas pelo filtro.');return}
+ const av=$('cAniv').value.trim().replace(/\D+/g,'/').replace(/^\/|\/$/g,''),am=av.match(/^(\d{1,2})\/(\d{1,2})$/);if(av&&(!am||+am[1]<1||+am[1]>31||+am[2]<1||+am[2]>12)){alertMsg('Escreva o aniversário como dia/mês, por exemplo 25/03.');return}
+ const aniv=am?am[1].padStart(2,'0')+'/'+am[2].padStart(2,'0'):'',anivNome=$('cAnivNome').value.trim().slice(0,60);const poeAniv=o=>{if(aniv){o.aniv=aniv;if(anivNome)o.anivNome=anivNome;else delete o.anivNome}else{delete o.aniv;delete o.anivNome}};
  const logo=f?await reduzLogo(f):'';const L=anuncios.map(c=>Object.assign({},c));let msg;
  const vtxt=$('cVid').value.trim(),vid=idYT(vtxt);if(vtxt&&!vid){alertMsg('Não reconheci o link do vídeo. Cole o link do YouTube (youtube.com/watch?v=..., youtu.be/... ou Shorts).');return}let vdur=0;if(vid){vdur=await duracaoYT(vid)}
- if(editando!==null&&L[editando]){const o=L[editando];const novoTxt=o.txt!==txt;Object.assign(o,{nome,txt,zap,logo:logo||o.logo});for(const k of REDES_CLI){if(redes[k])o[k]=redes[k];else delete o[k]}if(vid){o.vid=vid;o.vdur=vdur}else{delete o.vid;delete o.vdur}if(novoTxt)o.audio='';msg='Anúncio de '+nome+' alterado.'}
- else{const o={nome,txt,zap,logo};if(vid){o.vid=vid;o.vdur=vdur}const cu=cadUsando;if(cu){if(!o.logo&&cu.logo)o.logo=cu.logo;for(const k of ['ig','tt','mail'])if(cu[k])o[k]=cu[k]}for(const k of REDES_CLI)if(redes[k])o[k]=redes[k];L.push(o);msg='Anúncio de '+nome+' adicionado.'}
+ if(editando!==null&&L[editando]){const o=L[editando];const novoTxt=o.txt!==txt;Object.assign(o,{nome,txt,zap,logo:logo||o.logo});for(const k of REDES_CLI){if(redes[k])o[k]=redes[k];else delete o[k]}if(vid){o.vid=vid;o.vdur=vdur}else{delete o.vid;delete o.vdur}poeAniv(o);if(novoTxt)o.audio='';msg='Anúncio de '+nome+' alterado.'}
+ else{const o={nome,txt,zap,logo};if(vid){o.vid=vid;o.vdur=vdur}const cu=cadUsando;if(cu){if(!o.logo&&cu.logo)o.logo=cu.logo;for(const k of ['ig','tt','mail'])if(cu[k])o[k]=cu[k]}for(const k of REDES_CLI)if(redes[k])o[k]=redes[k];poeAniv(o);L.push(o);msg='Anúncio de '+nome+' adicionado.'}
  if(await publica(L,msg)){if(cadUsando){const v=store.get('cadVistos',[]);v.push(cadUsando.id);store.set('cadVistos',v.slice(-400))}fechaEdicao();$('fCli').reset();renderCad();try{renderPre()}catch(e){}}}
 $('btnCli').addEventListener('click',enviarCli);$('fCli').addEventListener('submit',e=>{e.preventDefault();enviarCli()});
 function alertMsg(t){bot(t,true)}
@@ -1249,8 +1394,8 @@ setInterval(renderProxAn,30000);setTimeout(renderProxAn,1500);
 /* planos e preços da página Anuncie (publicados junto com os anúncios, assinados) */
 let cfgAtual=null,cfgTs=-1;
 const REDES=['instagram','facebook','youtube','tiktok','linkedin','site'];
-function normCfg(c){c=c||{};const p=c.precos||{},r=c.redes||{};const s=(v,n)=>String(v||'').trim().slice(0,n);return{precos:{Essencial:s(p.Essencial,40),Destaque:s(p.Destaque,40),Patrocinador:s(p.Patrocinador,40)},promo:s(c.promo,120),planosOn:!!c.planosOn,livre:c.livre==null||isNaN(+c.livre)?10:Math.max(0,Math.min(60,Math.round(+c.livre))),redes:Object.fromEntries(REDES.map(k=>[k,s(r[k],120)])),infoOn:c.infoOn!==false,autoOn:c.autoOn!==false,info:Array.isArray(c.info)?c.info.map(x=>s(x,600)).filter(Boolean).slice(0,60):null}}
-function aplicaCfg(c,ts){if(!c||ts<cfgTs)return;const antes=JSON.stringify(cfgAtual&&[cfgAtual.infoOn,cfgAtual.info,cfgAtual.autoOn]);cfgAtual=normCfg(c);cfgTs=ts;if(antes!==JSON.stringify([cfgAtual.infoOn,cfgAtual.info,cfgAtual.autoOn])){cacheGrade={};try{renderFila();renderInfoAdm()}catch(e){}}renderRedes();const al=document.querySelector('.anuncieLink');if(al&&cfgAtual.planosOn){al.textContent='📣 Quer anunciar aqui? Conheça os planos';al.href='anuncie.html'}if(!ADMIN)return;if($('mixLivre')&&document.activeElement!==$('mixLivre')){$('mixLivre').value=cfgAtual.livre;mixTxt()}
+function normCfg(c){c=c||{};const p=c.precos||{},r=c.redes||{};const s=(v,n)=>String(v||'').trim().slice(0,n);return{precos:{Essencial:s(p.Essencial,40),Destaque:s(p.Destaque,40),Patrocinador:s(p.Patrocinador,40)},promo:s(c.promo,120),planosOn:!!c.planosOn,livre:c.livre==null||isNaN(+c.livre)?10:Math.max(0,Math.min(60,Math.round(+c.livre))),redes:Object.fromEntries(REDES.map(k=>[k,s(r[k],120)])),infoOn:c.infoOn!==false,autoOn:c.autoOn!==false,info:Array.isArray(c.info)?c.info.map(x=>s(x,600)).filter(Boolean).slice(0,60):null,recOff:Array.isArray(c.recOff)?c.recOff.map(x=>s(x,40)).filter(Boolean).slice(-200):[],resp:Array.isArray(c.resp)?c.resp.filter(r=>r&&r.resp).map(r=>({id:s(r.id,40),ts:+r.ts||0,nome:s(r.nome,40),perg:s(r.perg,300),resp:s(r.resp,500)})).slice(-40):[],enq:c.enq&&c.enq.perg?{dia:s(c.enq.dia,10),perg:s(c.enq.perg,160),ops:(c.enq.ops||[]).map(x=>s(x,50)).filter(Boolean).slice(0,3)}:null}}
+function aplicaCfg(c,ts){if(!c||ts<cfgTs)return;const antes=JSON.stringify(cfgAtual&&[cfgAtual.infoOn,cfgAtual.info,cfgAtual.autoOn,cfgAtual.recOff,cfgAtual.resp]);cfgAtual=normCfg(c);cfgTs=ts;if(antes!==JSON.stringify([cfgAtual.infoOn,cfgAtual.info,cfgAtual.autoOn,cfgAtual.recOff,cfgAtual.resp])){cacheGrade={};cacheViva={};try{renderFila();renderInfoAdm();renderPerg()}catch(e){}}renderRedes();const al=document.querySelector('.anuncieLink');if(al&&cfgAtual.planosOn){al.textContent='📣 Quer anunciar aqui? Conheça os planos';al.href='anuncie.html'}if(!ADMIN)return;if($('mixLivre')&&document.activeElement!==$('mixLivre')){$('mixLivre').value=cfgAtual.livre;mixTxt()}
  for(const k of REDES){const el=$('rd'+k[0].toUpperCase()+k.slice(1));if(el&&document.activeElement!==el)el.value=cfgAtual.redes[k]}
  const m={prEss:'Essencial',prDes:'Destaque',prPat:'Patrocinador'};for(const [id,k] of Object.entries(m)){const el=$(id);if(el&&document.activeElement!==el)el.value=cfgAtual.precos[k]}
  if(document.activeElement!==$('prPromo'))$('prPromo').value=cfgAtual.promo;$('prOn').checked=cfgAtual.planosOn}
@@ -1348,7 +1493,7 @@ async function geraRelatorio(){const n=+$('relDia').value,out=$('relOut');out.in
   return `<div class="relCli"><b>${esc(k)}</b><div class="relNums"><span><strong>${L.length}</strong>vezes no ar</span><span><strong>${on}</strong>aparelhos conectados</span><span><strong>${ouv}</strong>ouvindo na hora</span><span><strong>${pico}</strong>pico de ouvintes</span></div>${c.zap?`<a class="zapCli" href="${esc(zapLink(c.zap))}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar relatório no WhatsApp do cliente</a>`:`<a class="zapCli" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar relatório pelo WhatsApp</a>`}</div>`}).join('')+'<p class="note">Os números de audiência contam aparelhos com a rádio aberta no minuto do anúncio.</p>'}
 if(ADMIN)$('btnRel').addEventListener('click',geraRelatorio);
 
-const VERSAO=80;
+const VERSAO=81;
 function checaVersao(){fetch('index.html?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSAO=(\d+)/);if(m&&+m[1]>VERSAO){if(!ligado)location.reload();else novaVersao=true}}).catch(()=>{})}
 /* versão nova com a rádio tocando: atualiza sozinha numa vinheta (só com a tela aberta) e volta a tocar */
 let novaVersao=false;setInterval(()=>{if(!novaVersao||!ligado||document.hidden)return;try{const {it,off}=noAr(agora());if(it.k==='vin'&&off<3){sessionStorage.setItem('retomar','1');location.reload()}}catch(e){}},1000);
@@ -1356,7 +1501,12 @@ checaVersao();setInterval(checaVersao,5*60*1000);document.addEventListener('visi
 
 
 /* ---------- Mini player e busca com sugestões ---------- */
-function atualizaMini(kind,title,who,logo){const i=$('miniImg');if(!i)return;i.src=logo||'img/e-econtec.png';$('miniKind').textContent=kind;$('miniTit').textContent=title+(who&&who.length<40?' · '+who:'')}
+function atualizaMini(kind,title,who,logo){telaCarro(kind,title,who);const i=$('miniImg');if(!i)return;i.src=logo||'img/e-econtec.png';$('miniKind').textContent=kind;$('miniTit').textContent=title+(who&&who.length<40?' · '+who:'')}
+/* tela do carro (Bluetooth/cabo), tela de bloqueio e notificação: música, artista e logo ECONTEC */
+function telaCarro(kind,title,who){const MS=navigator.mediaSession;if(!MS||typeof MediaMetadata==='undefined')return;try{MS.metadata=new MediaMetadata({title:title||'Rádio ECONTEC',artist:who||'Rádio ECONTEC',album:'Rádio ECONTEC'+(kind?' · '+kind:''),artwork:[{src:'img/icon-192.png',sizes:'192x192',type:'image/png'},{src:'img/icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}msEstado()}
+function msEstado(){const MS=navigator.mediaSession;if(MS)try{MS.playbackState=ligado?'playing':'paused'}catch(e){}}
+if(navigator.mediaSession){const MS=navigator.mediaSession;const ac=(a,f)=>{try{MS.setActionHandler(a,f)}catch(e){}};ac('play',()=>{if(!ligado)$('btnPlay').click();setTimeout(msEstado,600)});ac('pause',()=>{if(ligado)$('btnPlay').click();setTimeout(msEstado,600)});ac('stop',()=>{if(ligado)$('btnPlay').click();setTimeout(msEstado,600)});
+ $('btnPlay').addEventListener('click',()=>setTimeout(msEstado,600));if(!MS.metadata)telaCarro('Ao vivo','Rádio ECONTEC','Toque em Ouvir')}
 $('miniBtn').addEventListener('click',()=>$('btnPlay').click());
 /* voltou do segundo plano: alinha de novo com o ao vivo */
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!ligado)return;sincRelogio().then(()=>{try{const {it}=noAr(agora());if(!itemAtual||it.id!==itemAtual.id){ultimoId=null;if(cancelar)cancelar()}}catch(e){}})});
