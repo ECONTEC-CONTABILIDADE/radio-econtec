@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Teste BRLOGIC - Rádio ECONTEC</title>
+<link rel="icon" href="img/icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#1c0307;color:#fff;font:20px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:24px 18px 48px;text-align:center}
+img{width:min(260px,70%);background:#fff;border-radius:16px;padding:12px}
+h1{font-size:30px;line-height:1.2;margin:18px 0 4px;color:#f0c14b}
+.aviso{color:#f3d9dc;margin:0 0 22px}
+button{width:100%;min-height:64px;border:0;border-radius:16px;font:700 24px system-ui,sans-serif;cursor:pointer;background:#f0c14b;color:#2a0406}
+button:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#estado{min-height:32px;margin:14px 0;font-weight:600}
+iframe{width:100%;height:320px;border:0;border-radius:16px;background:#fff}
+section{margin-top:28px;padding:18px;border:1px solid #f0c14b66;border-radius:16px;background:#330a11;text-align:left}
+label{display:block;font-weight:700;margin-bottom:8px}
+textarea{width:100%;min-height:96px;border-radius:12px;border:0;padding:12px;font:16px/1.4 system-ui,sans-serif;margin-bottom:12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<img src="img/logo-econtec.png" alt="ECONTEC Contabilidade">
+<h1>Teste de rádio sem anúncios</h1>
+<p class="aviso">Página só de teste. A Rádio ECONTEC continua igual.</p>
+<button id="ouvir" hidden>▶ Ouvir</button>
+<div id="quadro"></div>
+<p id="estado" role="status"></p>
+<section id="colar">
+<label for="link">Cole aqui o link ou o código do player</label>
+<textarea id="link" spellcheck="false" autocomplete="off"></textarea>
+<button id="usar">Testar</button>
+</section>
+</main>
+<script>
+// Endereço público do som ou do player da BRLOGIC. Vazio = a página pede para colar.
+const LINK='';
+const $=id=>document.getElementById(id),som=new Audio();
+let tocando=false;
+som.preload='none';
+const diz=t=>{$('estado').textContent=t};
+
+// Aceita um endereço https ou um código com <iframe src="...">. Nada do código colado é executado.
+function endereco(txt){
+  txt=txt.trim();
+  let url=txt,quadro=false;
+  if(txt.includes('<')){
+    const f=new DOMParser().parseFromString(txt,'text/html').querySelector('iframe[src]');
+    if(!f)return null;
+    url=f.getAttribute('src');quadro=true;
+    if(url.startsWith('//'))url='https:'+url;
+  }
+  try{const u=new URL(url);return u.protocol==='https:'?{url:u.href,quadro}:null}catch(e){return null}
+}
+function para(){tocando=false;som.pause();som.removeAttribute('src');som.load();$('ouvir').textContent='▶ Ouvir'}
+function prepara(txt){
+  para();$('quadro').replaceChildren();$('ouvir').hidden=true;
+  const e=endereco(txt);
+  if(!e){diz('Não reconheci esse link. Ele precisa começar com https://. Se for um código, mande para o Theo.');return}
+  if(e.quadro){
+    const f=document.createElement('iframe');
+    f.src=e.url;f.title='Player da BRLOGIC';f.allow='autoplay';
+    f.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups');
+    $('quadro').append(f);diz('Aperte o play no quadro acima.');
+  }else{$('ouvir').dataset.url=e.url;$('ouvir').hidden=false;diz('Pronto. Aperte Ouvir.')}
+}
+$('ouvir').onclick=()=>{
+  if(tocando){para();diz('Parado.');return}
+  tocando=true;$('ouvir').textContent='■ Parar';diz('Ligando o som…');
+  som.src=$('ouvir').dataset.url;
+  som.play().catch(()=>{if(tocando)falhou()});
+};
+function falhou(){para();diz('O som não abriu. Confira o link ou mande para o Theo.')}
+som.onplaying=()=>diz('Tocando.');
+som.onwaiting=()=>{if(tocando)diz('Carregando…')};
+som.onerror=()=>{if(tocando)falhou()};
+$('usar').onclick=()=>prepara($('link').value);
+if(LINK){$('colar').hidden=true;prepara(LINK)}
+</script>
+</body>
+</html>
