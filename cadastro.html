@@ -165,7 +165,7 @@ $('f').addEventListener('submit',async ev=>{ev.preventDefault();erro('');const d
  if(d.mail&&!/^\S+@\S+\.\S+$/.test(d.mail)){erro('Confira o e-mail.');$('mail').focus();return}
  const b=$('env');b.disabled=true;b.textContent='Enviando…';
  const corpo=Object.assign({},d,{logo,txt:locucao(d),ts:Date.now()});
- let ok=false;for(let i=0;i<3&&!ok;i++){try{const r=await fetch('https://ntfy.sh/'+TOP,{method:'PUT',headers:{'Filename':'cadastro.json'},body:JSON.stringify(corpo)});ok=r.ok}catch(e){await new Promise(r=>setTimeout(r,1500))}}
+ let ok=false;for(let i=0;i<3&&!ok;i++){try{const r=await fetch(['https://ntfy.envs.net/','https://ntfy.adminforge.de/'][i%2]+TOP,{method:'PUT',headers:{'Filename':'cadastro.json'},body:JSON.stringify(corpo)});ok=r.ok}catch(e){await new Promise(r=>setTimeout(r,1500))}}
  b.disabled=false;b.textContent='📨 Enviar para a ECONTEC';
  const msg='Olá, ECONTEC! Quero divulgar minha empresa na Rádio ECONTEC.\n\n🏢 '+d.nome+'\n📱 WhatsApp: '+zapFmt(d.zap)+(d.mail?'\n✉️ '+d.mail:'')+(d.ig?'\n📸 Instagram: '+d.ig:'')+(d.tt?'\n🎵 TikTok: '+d.tt:'')+(d.video?'\n🎬 Vídeo: '+d.video:'')+'\n📝 '+d.desc+(d.quem?'\n\nEnviado por: '+d.quem:'')+(logo?'\n\n(A logomarca foi enviada pelo formulário.)':'');
  $('okZap').href='https://wa.me/'+ZAP+'?text='+encodeURIComponent(msg);
