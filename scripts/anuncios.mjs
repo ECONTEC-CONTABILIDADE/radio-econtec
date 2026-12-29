@@ -1,5 +1,8 @@
 // Copia para o site (clientes.json) a última lista de anúncios publicada e assinada pelo administrador.
 import fs from 'node:fs';
+// Correio da rádio (29/12): o ntfy.sh bloqueou envios feitos por sites; o site usa estes dois servidores (os mesmos do index.html). Junta os dois em ordem de hora.
+const NT=['https://ntfy.envs.net/','https://ntfy.adminforge.de/'];
+const ntLe=async(top,desde='12h')=>{const T=await Promise.all(NT.map(h=>fetch(h+top+'/json?poll=1&since='+desde,{signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.text():'').catch(()=>'')));const L=[];for(const ln of T.join('\n').split('\n')){if(!ln.trim())continue;try{L.push([JSON.parse(ln).time||0,ln])}catch{}}return L.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('\n')};
 // Fala natural: palavras TODAS EM MAIÚSCULAS viram Primeira Maiúscula (senão a voz soletra)
 const falaNatural=s=>String(s).replace(/[\p{L}]{2,}/gu,w=>w===w.toUpperCase()?w[0]+w.slice(1).toLowerCase():w);
 // Nome do escritório escrito como se fala (a voz soletrava ECONTEC)
@@ -51,7 +54,7 @@ const norm=c=>{const o={nome:String(c.nome||''),txt:String(c.txt||''),logo:Strin
 let meta={ts:0};try{meta=JSON.parse(fs.readFileSync('clientes-meta.json','utf8'))}catch{}
 const chaves=JSON.parse(fs.readFileSync('chaves-admin.json','utf8'));
 const keys=await Promise.all(chaves.map(k=>crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:k.x,y:k.y},{name:'ECDSA',namedCurve:'P-256'},false,['verify'])));
-const txt=await (await fetch('https://ntfy.sh/'+TOP+'/json?poll=1&since=12h')).text();
+const txt=await ntLe(TOP);
 let melhor=null;const erros=[];
 for(const ln of txt.split('\n').reverse()){if(melhor)break; /* do mais novo para o mais antigo: basta o último válido */
  if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch{continue}if(m.event!=='message')continue;
@@ -70,7 +73,7 @@ else console.log('Sem mudanças');
 
 // Pedidos de música: guarda no site os pedidos do dia (o ntfy só guarda 12 horas)
 {
- const FUSO=3*36e5,DIA=864e5;const t2=await (await fetch('https://ntfy.sh/radio-econtec-pedidos-q7k2m9x4/json?poll=1&since=12h')).text();
+ const FUSO=3*36e5,DIA=864e5;const t2=await ntLe('radio-econtec-pedidos-q7k2m9x4');
  const porDia={};
  for(const ln of t2.split('\n')){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch{continue}if(m.event!=='message')continue;let p;try{p=JSON.parse(m.message)}catch{continue}
   if(!p||!p.tr||!/^[\w-]{11}$/.test(p.tr.id)||typeof p.nome!=='string')continue;
@@ -199,7 +202,7 @@ else console.log('Sem mudanças');
 
 // Cadastros enviados pelos clientes na página cadastro.html (o ntfy só guarda 12 horas): guarda em cadastros.json para o administrador
 {
- const t3=await (await fetch('https://ntfy.sh/radio-econtec-anuncios-q7k2m9x4-cadastro/json?poll=1&since=12h')).text();
+ const t3=await ntLe('radio-econtec-anuncios-q7k2m9x4-cadastro');
  let cad=[];try{cad=JSON.parse(fs.readFileSync('cadastros.json','utf8'))}catch{}
  const ids=new Set(cad.map(c=>c.id));const s=(v,n)=>String(v||'').slice(0,n);let novos=0;
  for(const ln of t3.split('\n')){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch{continue}if(m.event!=='message'||ids.has(m.id))continue;
@@ -275,7 +278,7 @@ const quemPara=p=>{let nome=limpaN(p.nome),para=limpaN(p.para);const m=!para&&no
  let R={v:1,lista:[]};try{R=JSON.parse(fs.readFileSync('recados.json','utf8'))}catch{}
  let off=[];try{off=JSON.parse(fs.readFileSync('config.json','utf8')).recOff||[]}catch{}
  const ids=new Set(R.lista.map(r=>r.id));let mudou=false,feitos=0;const agoraR=Date.now(),FUSO=3*36e5,DIA=864e5,diaDe=ts=>Math.floor((ts-FUSO)/DIA);
- try{const t=await (await fetch('https://ntfy.sh/radio-econtec-recados-q7k2m9x4/json?poll=1&since=12h',{signal:AbortSignal.timeout(15000)})).text();
+ try{const t=await ntLe('radio-econtec-recados-q7k2m9x4');
   for(const ln of t.split('\n')){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch{continue}if(m.event!=='message'||ids.has(m.id))continue;ids.add(m.id);
    let p;try{p=JSON.parse(m.message)}catch{continue}
    const nome=limpaN(p.nome).slice(0,40),para=limpaN(p.para).slice(0,40),txt=String(p.txt||'').replace(/\s+/g,' ').trim().slice(0,200);
@@ -316,7 +319,7 @@ const quemPara=p=>{let nome=limpaN(p.nome),para=limpaN(p.para);const m=!para&&no
  else if(enqAdm&&hora<9.8&&JSON.stringify(D.enq)!==JSON.stringify(enqAdm)){D.enq=enqAdm;D.votos.enq=[0,0,0];delete D.aud.chama;delete D.aud.resEnq}
  // votos
  fs.mkdirSync('votos',{recursive:true});const fv='votos/'+hoje+'.json';let V={enq:{},mus:{}};try{V=JSON.parse(fs.readFileSync(fv,'utf8'))}catch{}const vAntes=JSON.stringify(V);
- try{const t=await (await fetch('https://ntfy.sh/radio-econtec-votos-q7k2m9x4/json?poll=1&since=12h',{signal:AbortSignal.timeout(15000)})).text();
+ try{const t=await ntLe('radio-econtec-votos-q7k2m9x4');
   for(const ln of t.split('\n')){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch{continue}if(m.event!=='message')continue;const ts=m.time*1000;if(ts<ini||ts>ini+FECHA*36e5+60000)continue;
    let v;try{v=JSON.parse(m.message)}catch{continue}const ap=String(v.ap||'').replace(/[^\w]/g,'').slice(0,24),op=+v.op;if(v.dia!==hoje||!ap||!['enq','mus'].includes(v.q)||!(op>=0&&op<3))continue;
    const lim=v.q==='enq'?(D.enq?D.enq.ops.length:0):D.mus.length;if(op>=lim||V[v.q][ap]!=null)continue;V[v.q][ap]=op}}catch(e){console.log('votos ntfy falhou',e.message)}
@@ -367,7 +370,7 @@ const quemPara=p=>{let nome=limpaN(p.nome),para=limpaN(p.para);const m=!para&&no
  const html=fs.readFileSync('index.html','utf8'),arr=n=>{const m=html.match(new RegExp('const '+n+'=(\\[[^\\]]*\\])'));try{return JSON.parse(m[1].replace(/'/g,'"'))}catch{return[]}};
  const BLOQ=arr('BLOQ'),EXATAS=arr('EXATAS'),nrm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
  const ofensivo=t=>{const w=nrm(t).split(/[^a-z0-9]+/).filter(Boolean),full=' '+w.join(' ')+' ';return BLOQ.some(b=>b.includes(' ')?full.includes(' '+b):w.some(x=>x.startsWith(b)))||w.some(x=>EXATAS.includes(x))};
- try{const t=await (await fetch('https://ntfy.sh/radio-econtec-perguntas-q7k2m9x4/json?poll=1&since=12h',{signal:AbortSignal.timeout(15000)})).text();
+ try{const t=await ntLe('radio-econtec-perguntas-q7k2m9x4');
   for(const ln of t.split('\n')){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch{continue}if(m.event!=='message'||pids.has(m.id))continue;pids.add(m.id);let q;try{q=JSON.parse(m.message)}catch{continue}
    const nome=limpaN(q.nome).slice(0,40)||'Ouvinte',perg=String(q.perg||'').replace(/\s+/g,' ').trim().slice(0,300);if(perg.length<8||ofensivo(nome+' '+perg))continue;P.push({id:m.id,ts:m.time*1000,nome,perg})}}catch(e){console.log('perguntas ntfy falhou',e.message)}
  P=P.filter(x=>agoraI-x.ts<60*DIA).slice(-200);if(P.length!==pAntes||!fs.existsSync('perguntas.json')){fs.writeFileSync('perguntas.json',JSON.stringify(P)+'\n');console.log('perguntas',P.length)}
@@ -375,7 +378,7 @@ const quemPara=p=>{let nome=limpaN(p.nome),para=limpaN(p.para);const m=!para&&no
 
 // Ao vivo compartilhado: guarda no site os "Pular" do administrador (assinados), para quem entrar depois ouvir o mesmo ao vivo
 {
- const t=await (await fetch('https://ntfy.sh/'+TOP+'-aovivo/json?poll=1&since=12h')).text();
+ const t=await ntLe(TOP+'-aovivo');
  let av={pulos:{}};try{av=JSON.parse(fs.readFileSync('aovivo.json','utf8'))}catch{}
  let mudou=false;
  for(const ln of t.split('\n')){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch{continue}if(m.event!=='message')continue;
@@ -384,7 +387,7 @@ const quemPara=p=>{let nome=limpaN(p.nome),para=limpaN(p.para);const m=!para&&no
    if(o&&o.post&&typeof o.post.id==='string'&&!(av.posts||{})[o.post.id]){const q=o.post;av.posts=av.posts||{};
     if(['yt','live','mp3','mp4'].includes(q.tipo)&&+q.ini>0&&+q.dur>=0&&+q.dur<=6*3600){const pp={tipo:q.tipo,titulo:String(q.titulo||'').slice(0,80),ini:+q.ini,dur:+q.dur};
      if(q.vid&&/^[\w-]{11}$/.test(q.vid))pp.vid=q.vid;else if(typeof q.url==='string'&&/^https:\/\//.test(q.url)){pp.url=q.url;
-      if(/^https:\/\/ntfy\.sh\/file\//.test(q.url)){try{const b=Buffer.from(await (await fetch(q.url)).arrayBuffer());if(b.length>1000&&b.length<16e6){fs.mkdirSync('midia',{recursive:true});const f='midia/'+q.id.replace(/[^\w-]/g,'')+'.'+(q.tipo==='mp4'?'mp4':'mp3');fs.writeFileSync(f,b);pp.url=f}}catch{}}}
+      if(/^https:\/\/ntfy\.(envs\.net|adminforge\.de)\/file\//.test(q.url)){try{const b=Buffer.from(await (await fetch(q.url)).arrayBuffer());if(b.length>1000&&b.length<16e6){fs.mkdirSync('midia',{recursive:true});const f='midia/'+q.id.replace(/[^\w-]/g,'')+'.'+(q.tipo==='mp4'?'mp4':'mp3');fs.writeFileSync(f,b);pp.url=f}}catch{}}}
      if(pp.vid||pp.url){av.posts[q.id]=pp;mudou=true}}}
    if(o&&o.fim&&typeof o.fim.id==='string'&&+o.fim.ts>0){av.fins=av.fins||{};if(!av.fins[o.fim.id]){av.fins[o.fim.id]=+o.fim.ts;mudou=true}}
    if(!x||!x.id||av.pulos[x.id]||!(+x.ms>0&&+x.ms<20*6e4)||!(+x.ts>0))continue;av.pulos[String(x.id).slice(0,40)]={ts:+x.ts,ms:Math.round(+x.ms)};mudou=true}catch{}}

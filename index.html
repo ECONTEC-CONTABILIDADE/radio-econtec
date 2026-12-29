@@ -679,6 +679,10 @@ const CLI_PADRAO=[
  {nome:'Auto Peças Avenida',txt:'Auto Peças Avenida: peças para todas as marcas, entrega rápida e preço justo. Seu carro em boas mãos.',logo:''}
 ];
 let cacheGrade={};
+/* Correio da rádio (29/12): o ntfy.sh bloqueou envios feitos por sites em 16/12/2026. Usa servidores ntfy da comunidade; se o 1º falhar, vai pelo 2º. Leitura junta os dois, em ordem de hora. */
+const NT=['https://ntfy.envs.net/','https://ntfy.adminforge.de/'];
+async function ntPub(top,init,seg){let r=null;for(const h of NT){try{r=await fetch(h+top,Object.assign({},init,typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout((seg||12)*1000)}:{}));if(r.ok)return r}catch(e){}}if(r)return r;throw new Error('envio falhou')}
+async function ntLe(top,desde){const T=await Promise.all(NT.map(h=>fetch(h+top+'/json?poll=1&since='+desde,{cache:'no-store'}).then(r=>r.ok?r.text():'').catch(()=>'')));const L=[];for(const ln of T.join('\n').split('\n')){if(!ln.trim())continue;try{L.push([JSON.parse(ln).time||0,ln])}catch(e){}}return L.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('\n')}
 /* Anúncios: valem para todos. Fonte = clientes.json do site + publicação assinada do administrador (ntfy.sh) */
 let AN_PUBS=[];const AN_EC={name:'ECDSA',namedCurve:'P-256'},AN_TOP='radio-econtec-anuncios-q7k2m9x4';
 const REDES_CLI=['ig','fb','tt','site'],REDES_ID={ig:'cIg',fb:'cFb',tt:'cTt',site:'cSite'};
@@ -957,8 +961,8 @@ function gradeViva(d,prev){
 }
 function noAr(ms){const d=Math.floor((ms-FUSO)/DIA),g=gradeViva(d).g;let lo=0,hi=g.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(g[m].t0<=ms)lo=m;else hi=m-1}const it=g[lo];return{it,off:(ms-it.t0)/1000,g,i:lo}}
 async function buscaPedidos(){
- try{const t=await fetch('https://ntfy.sh/'+PED_TOP+'/json?poll=1&since='+(pedUltimo||'12h'),{cache:'no-store'}).then(r=>r.text());let novo=false;
-  for(const ln of t.split('\n')){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch(e){continue}if(m.event!=='message')continue;pedUltimo=m.id;
+ try{const t=await ntLe(PED_TOP,pedUltimo?pedUltimo-120:'12h');let novo=false;
+  for(const ln of t.split('\n')){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch(e){continue}if(m.event!=='message')continue;pedUltimo=Math.max(+pedUltimo||0,m.time);
    let p;try{p=JSON.parse(m.message)}catch(e){continue}p.id=m.id;p.ts=m.time*1000;if(addPed(p))novo=true}
   if(novo){renderFila()}}catch(e){}}
 async function carregaPedidosSite(){const d=Math.floor((Date.now()-FUSO)/DIA);for(const x of [d-1,d]){const nome=new Date(x*DIA).toISOString().slice(0,10);
@@ -966,7 +970,7 @@ async function carregaPedidosSite(){const d=Math.floor((Date.now()-FUSO)/DIA);fo
 async function duracaoYT(id){if(DUR[id])return DUR[id];const k=(store.get('ytkey','')||'').trim()||YT_KEY;
  try{const j=await fetch('https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id='+id+'&key='+encodeURIComponent(k)).then(r=>r.json());const iso=j.items[0].contentDetails.duration;const m=iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);const s=(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0);return s>=30?Math.min(s,420):240}catch(e){return 240}}
 async function publicaPedido(nome,tr,para){const dur=await duracaoYT(tr.id);const corpo={nome,dur,tr:{id:tr.id,tipo:'yt',titulo:tr.titulo,artista:tr.artista,estilo:tr.estilo,parecida:!!tr.parecida}};if(para)corpo.para=para;
- try{const r=await fetch('https://ntfy.sh/'+PED_TOP,{method:'POST',body:JSON.stringify(corpo)});const m=await r.json();corpo.id=m.id;corpo.ts=m.time*1000;addPed(corpo);renderFila();return pedList[m.id]?m.id:null}catch(e){return null}}
+ try{const r=await ntPub(PED_TOP,{method:'POST',body:JSON.stringify(corpo)});const m=await r.json();corpo.id=m.id;corpo.ts=m.time*1000;addPed(corpo);renderFila();return pedList[m.id]?m.id:null}catch(e){return null}}
 function quandoToca(id){const ms=agora(),d=Math.floor((ms-FUSO)/DIA);for(const x of [d-1,d,d+1]){const it=gradeViva(x).g.find(i=>i.k==='pedido'&&i.p.id===id);if(it)return it.t0}return null}
 async function carregaHomenagem(){const d=Math.floor((Date.now()-FUSO)/DIA);const nome=new Date(d*DIA).toISOString().slice(0,10);
  try{const h=await fetch('homenagem/'+nome+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null);if(h&&JSON.stringify(h)!==JSON.stringify(homs[d])){homs[d]=h;renderFila()}}catch(e){}avisoHom()}
@@ -1112,8 +1116,8 @@ async function verificaEnv(env){try{if(!env||typeof env.p!=='string'||typeof env
  for(const k of anPubKey)if(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,b64d(env.s),new TextEncoder().encode(env.p)))return JSON.parse(env.p);return null}catch(e){return null}}
 async function msgPulo(txt){try{const env=JSON.parse(txt);const o=await verificaEnv(env);if(o&&o.pulo&&o.pulo.id)juntaPulos({[o.pulo.id]:o.pulo});if(o&&o.post&&o.post.id)juntaPosts({[o.post.id]:o.post});if(o&&o.fim&&o.fim.id)juntaPosts(null,{[o.fim.id]:o.fim.ts})}catch(e){}}
 async function buscaPulos(){try{const j=await fetch('aovivo.json',{cache:'no-store'}).then(r=>r.ok?r.json():null);if(j&&j.pulos)juntaPulos(j.pulos);if(j)juntaPosts(j.posts,j.fins)}catch(e){}
- try{if(!AN_PUBS.length)await carregaChaves();const t=await fetch('https://ntfy.sh/'+AV_TOP+'/json?poll=1&since=12h',{cache:'no-store'}).then(r=>r.text());for(const ln of t.split('\n')){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch(e){continue}if(m.event==='message')await msgPulo(m.message)}}catch(e){}}
-function ouveAoVivo(){try{const es=new EventSource('https://ntfy.sh/'+AV_TOP+','+AN_TOP+'/sse');es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event!=='message')return;if(m.topic===AV_TOP)msgPulo(m.message);else if(m.topic===AN_TOP)buscaNtfy()}catch(x){}}}catch(e){}}
+ try{if(!AN_PUBS.length)await carregaChaves();const t=await ntLe(AV_TOP,'12h');for(const ln of t.split('\n')){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch(e){continue}if(m.event==='message')await msgPulo(m.message)}}catch(e){}}
+function ouveAoVivo(){for(const h of NT)try{const es=new EventSource(h+AV_TOP+','+AN_TOP+'/sse');es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event!=='message')return;if(m.topic===AV_TOP)msgPulo(m.message);else if(m.topic===AN_TOP)buscaNtfy()}catch(x){}}}catch(e){}}
 /* ---------- Transmissão do administrador (YouTube, ao vivo, mp3, mp4) ---------- */
 const realAgora=()=>Date.now()+relOff;
 function postValido(p){return p&&typeof p.id==='string'&&p.id.length<40&&['yt','live','mp3','mp4'].includes(p.tipo)&&+p.ini>0&&+p.dur>=0&&+p.dur<=6*3600&&(p.tipo==='yt'||p.tipo==='live'?/^[\w-]{11}$/.test(p.vid||''):/^(https:\/\/|midia\/)[^\s"'<>]+$/.test(p.url||''))}
@@ -1146,7 +1150,7 @@ function tocarVideo(pa,off,resta){return new Promise(res=>{const v=$('vidPost'),
 function renderPost(){const el=$('trAtivo');if(!el)return;const a=postAtivo();if(!a||!ADMIN){el.hidden=true;return}
  const resta=fimPost(a)-realAgora();el.hidden=false;el.innerHTML=`<b>${a.tipo==='live'?'🔴 Ao vivo':'📡 Tocando'} para todos:</b> ${esc(a.titulo||'Transmissão')}${a.dur>0?' · termina em '+Math.max(1,Math.round(resta/6e4))+' min':''}<br><button type="button" id="btnTrFim" class="lite">⏹ Encerrar agora e voltar à programação</button>`}
 async function assinaPub(obj){const k=await pegaChave();if(!k)return 'chave';const p=JSON.stringify(obj);const sg=b64e(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},k,new TextEncoder().encode(p)));
- for(let i=0;i<3;i++){try{const r=await fetch('https://ntfy.sh/'+AV_TOP,{method:'POST',body:JSON.stringify({p,s:sg})});if(r.ok)return 'ok'}catch(e){}await new Promise(r=>setTimeout(r,1500*(i+1)))}return 'erro'}
+ for(let i=0;i<3;i++){try{const r=await ntPub(AV_TOP,{method:'POST',body:JSON.stringify({p,s:sg})});if(r.ok)return 'ok'}catch(e){}await new Promise(r=>setTimeout(r,1500*(i+1)))}return 'erro'}
 async function infoYT(id){const k=(store.get('ytkey','')||'').trim()||YT_KEY;try{const j=await fetch('https://www.googleapis.com/youtube/v3/videos?part=contentDetails,snippet&id='+id+'&key='+encodeURIComponent(k)).then(r=>r.json());const it=j.items[0];
   const m=it.contentDetails.duration.match(/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/)||[];const s=(+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0);
   return {titulo:it.snippet.title,live:it.snippet.liveBroadcastContent==='live'||s===0,dur:s}}catch(e){return null}}
@@ -1161,7 +1165,7 @@ if(ADMIN){
    if(vid){const inf=await infoYT(vid);post.vid=vid;if(inf&&!inf.live){post.tipo='yt';post.dur=Math.min(inf.dur,6*3600)}else{post.tipo='live';post.dur=0}if(!post.titulo)post.titulo=inf?inf.titulo.slice(0,80):'Vídeo do YouTube'}
    else if(arq){if(arq.size>15*1024*1024){trAviso('Arquivo grande demais: o limite é 15 MB. Dica: envie o vídeo para o YouTube e cole o link aqui.',true);return}
     const ehVid=/mp4$/i.test(arq.name)||/video/.test(arq.type);const u=URL.createObjectURL(arq);const d=await duracaoMidia(u,ehVid);URL.revokeObjectURL(u);if(!d){trAviso('Não consegui ler esse arquivo. Use mp3 ou mp4.',true);return}
-    trAviso('Enviando o arquivo… (pode levar um pouco)');const r=await fetch('https://ntfy.sh/'+AV_TOP+'-arquivos',{method:'PUT',body:arq,headers:{Filename:ehVid?'midia.mp4':'midia.mp3'}});const j=await r.json().catch(()=>null);
+    trAviso('Enviando o arquivo… (pode levar um pouco)');const r=await ntPub(AV_TOP+'-arquivos',{method:'PUT',body:arq,headers:{Filename:ehVid?'midia.mp4':'midia.mp3'}},300);const j=await r.json().catch(()=>null);
     if(!r.ok||!j||!j.attachment||!j.attachment.url){trAviso('Não consegui enviar o arquivo. Tente de novo ou use um link.',true);return}
     post.tipo=ehVid?'mp4':'mp3';post.url=j.attachment.url;post.dur=Math.ceil(d);if(!post.titulo)post.titulo=arq.name.replace(/\.[^.]+$/,'').slice(0,80)}
    else if(/^https:\/\/\S+\.(mp3|mp4)(\?\S*)?$/i.test(link)){const ehVid=/\.mp4/i.test(link);const d=await duracaoMidia(link,ehVid);if(!d){trAviso('Não consegui abrir esse link. Confira se é um arquivo .mp3 ou .mp4 público.',true);return}post.tipo=ehVid?'mp4':'mp3';post.url=link;post.dur=Math.ceil(d);if(!post.titulo)post.titulo='Especial da rádio'}
@@ -1179,7 +1183,7 @@ $('btnSkip').addEventListener('click',async()=>{if(!ADMIN||!itemAtual)return;con
  const k=await pegaChave();if(!k){avisoAdm('Este aparelho ainda não está liberado para mudar a rádio de todos. Mande o código dele para o Claude.',true);return}
  const pulo={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),ts:Date.now()+relOff,ms:Math.round(r+150)};const p=JSON.stringify({pulo});
  const sg=b64e(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},k,new TextEncoder().encode(p)));juntaPulos({[pulo.id]:pulo});
- try{await fetch('https://ntfy.sh/'+AV_TOP,{method:'POST',body:JSON.stringify({p,s:sg})})}catch(e){avisoAdm('Não consegui avisar os ouvintes (sem internet?). Tente de novo.',true)}});
+ try{await ntPub(AV_TOP,{method:'POST',body:JSON.stringify({p,s:sg})})}catch(e){avisoAdm('Não consegui avisar os ouvintes (sem internet?). Tente de novo.',true)}});
 $('vol').addEventListener('input',e=>{try{yt&&yt.setVolume(Math.round(+e.target.value*100))}catch(x){}if(volArq)volArq.volume=+e.target.value;if(master)master.gain.setTargetAtTime(+e.target.value,ctx.currentTime,.05)});
 
 /* ---------- Robô de pedidos ---------- */
@@ -1203,7 +1207,7 @@ async function buscaYT(q){const k=(store.get('ytkey','')||'').trim()||YT_KEY;if(
  try{const r=await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&safeSearch=strict&videoCategoryId=10&regionCode=BR&maxResults=1&q='+encodeURIComponent(q)+'&key='+encodeURIComponent(k));const j=await r.json();const it=j.items&&j.items[0];if(!it)return null;
  const t=it.snippet.title.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"');if(ofensivo(t))return null;const t2=t.replace(/\s*[\(\[][^\)\]]*(clipe|video|vídeo|official|oficial|lyric|letra|ao vivo|audio|áudio)[^\)\]]*[\)\]]/gi,'').trim(),pp=t2.split(/\s+[-–|]\s+/);const tr={id:it.id.videoId,tipo:'yt',titulo:pp.length>1?pp.slice(1).join(' - '):t2,artista:pp.length>1?pp[0]:it.snippet.channelTitle.replace(/VEVO$|\s*-\s*Topic$/i,''),estilo:'Pedido'};ck[nk]=tr;const ks=Object.keys(ck);if(ks.length>300)delete ck[ks[0]];store.set('ytcache',ck);return tr}catch(e){return null}}
 let enviando=false;
-function avisaPedido(nome,tr,id,extraTxt,para){if(!id){bot(`Desculpe, ${esc(nome)}, não consegui enviar o pedido agora (sem internet?). Tente de novo.`,true);return}
+function avisaPedido(nome,tr,id,extraTxt,para){if(!id){bot(`Desculpe, ${esc(nome)}, o envio do pedido falhou agora. Tente de novo daqui a pouco.`,true);return}
  const t=quandoToca(id);const q=t?` por volta das <b>${hhmm(t)}</b>`:' assim que chegar a vez dele na fila';
  bot(`${extraTxt||`Pedido aceito, ${esc(nome)}!`} <b>${esc(tr.titulo)}</b>${tr.artista?' ('+esc(tr.artista)+')':''} vai tocar ao vivo para todos os ouvintes${q}, depois da música que está tocando. A Betina vai falar o seu nome e agradecer!${para?` E vai dizer que a música é oferecida para <b>${esc(para)}</b>.`:''}${ligado?'':' Ligue a rádio para ouvir.'}`)}
 function atualizaMeuPed(){const el=$('meuPed');if(!el)return;const ms=agora();const todos=store.get('meusPed',[]),keep=todos.filter(id=>!pedList[id]||ms-pedList[id].ts<6*36e5),ids=keep.filter(id=>pedList[id]);if(keep.length!==todos.length)store.set('meusPed',keep);let html='';
@@ -1240,7 +1244,7 @@ $('btnRec').addEventListener('click',async()=>{const nome=limpaN($('rcNome').val
  if(ofensivo(nome+' '+para+' '+txt)||/https?:|www\.|\.com\b/i.test(txt)){msg.textContent='Esse recado tem palavras ou links que não podem ir ao ar. Escreva de outro jeito, por favor!';return}
  const ult=+store.get('recUlt',0)||0;if(Date.now()-ult<5*6e4){msg.textContent='Você acabou de mandar um recado. Espere uns minutinhos para mandar outro.';return}
  $('btnRec').disabled=true;msg.textContent='Enviando…';
- try{const r=await fetch('https://ntfy.sh/'+REC_TOP,{method:'POST',body:JSON.stringify({nome,para,txt})});if(!r.ok)throw 0;const m=await r.json();store.set('meuNome',nome);store.set('recUlt',Date.now());store.set('meuRec',m.id);$('rcTxt').value='';$('rcPara').value='';
+ try{const r=await ntPub(REC_TOP,{method:'POST',body:JSON.stringify({nome,para,txt})});if(!r.ok)throw 0;const m=await r.json();store.set('meuNome',nome);store.set('recUlt',Date.now());store.set('meuRec',m.id);$('rcTxt').value='';$('rcPara').value='';
   msg.textContent='Obrigada, '+nome+'! O seu recado vai ao ar em poucos minutos, logo depois de uma música. Fique ouvindo!'}
  catch(e){msg.textContent='Não deu para enviar agora. Tente de novo daqui a pouco.'}$('btnRec').disabled=false});
 /* avisa quem mandou a hora que o recado toca */
@@ -1265,7 +1269,7 @@ function renderVoto(){const box=$('votar');if(!box)return;const ms=agora(),d=Mat
  const fim=D.musVenc!=null&&mv[D.musVenc];$('votoMsg').textContent=aberto?(Object.keys(meus).length?'Obrigada pelo voto! O resultado sai às 17h na rádio.':'Toque numa resposta para votar. A votação vai até as 16h30.'):fim?`Votação encerrada. A música do dia é "${fim.titulo}", de ${fim.artista}, às 17h30. Amanhã tem votação nova!`:'Votação encerrada. O resultado sai às 17h na rádio.'}
 $('votar').addEventListener('click',async e=>{const b=e.target.closest('button[data-vq]');if(!b||b.disabled)return;const q=b.dataset.vq,op=+b.dataset.vo,ms=agora(),d=Math.floor((ms-FUSO)/DIA),dia=diaStr(d);
  const V=store.get('votos',{});V[dia]=V[dia]||{};if(V[dia][q]!=null)return;b.disabled=true;
- try{const r=await fetch('https://ntfy.sh/'+VOTO_TOP,{method:'POST',body:JSON.stringify({dia,q,op,ap:meuAp()})});if(!r.ok)throw 0;V[dia][q]=op;for(const k of Object.keys(V))if(k<diaStr(d-3))delete V[k];store.set('votos',V);
+ try{const r=await ntPub(VOTO_TOP,{method:'POST',body:JSON.stringify({dia,q,op,ap:meuAp()})});if(!r.ok)throw 0;V[dia][q]=op;for(const k of Object.keys(V))if(k<diaStr(d-3))delete V[k];store.set('votos',V);
   const D=INT.dias[dia];if(D&&D.votos&&D.votos[q])D.votos[q][op]++;}catch(err){$('votoMsg').textContent='Não deu para votar agora. Tente de novo daqui a pouco.';b.disabled=false;return}renderVoto()});
 setInterval(()=>{try{renderVoto()}catch(e){}},30000);setTimeout(()=>{try{renderVoto()}catch(e){}},800);
 /* ---------- Pergunte ao contador ---------- */
@@ -1274,12 +1278,12 @@ $('btnPerg').addEventListener('click',async()=>{const nome=limpaN($('pgNome').va
  if(perg.length<8){msg.textContent='Escreva a sua pergunta, por favor.';$('pgTxt').focus();return}
  if(ofensivo(nome+' '+perg)){msg.textContent='A pergunta tem palavras que não podem ir ao ar. Escreva de outro jeito, por favor!';return}
  $('btnPerg').disabled=true;msg.textContent='Enviando…';
- try{const r=await fetch('https://ntfy.sh/radio-econtec-perguntas-q7k2m9x4',{method:'POST',body:JSON.stringify({nome,perg})});if(!r.ok)throw 0;if(nome!=='Ouvinte')store.set('meuNome',nome);$('pgTxt').value='';
+ try{const r=await ntPub('radio-econtec-perguntas-q7k2m9x4',{method:'POST',body:JSON.stringify({nome,perg})});if(!r.ok)throw 0;if(nome!=='Ouvinte')store.set('meuNome',nome);$('pgTxt').value='';
   msg.textContent='Obrigada, '+nome+'! O contador da ECONTEC vai responder no ar, no Momento Informativo. Fique ouvindo!'}
  catch(e){msg.textContent='Não deu para enviar agora. Tente de novo daqui a pouco.'}$('btnPerg').disabled=false});
 /* administrador: perguntas recebidas e resposta que vai ao ar */
 let PERGS=[];async function carregaPerg(){if(!ADMIN)return;const L=[];try{const a=await fetch('perguntas.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():[]);if(Array.isArray(a))L.push(...a)}catch(e){}
- try{const t=await fetch('https://ntfy.sh/radio-econtec-perguntas-q7k2m9x4/json?poll=1&since=12h',{cache:'no-store'}).then(r=>r.text());for(const ln of t.split('\n')){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch(e){continue}if(m.event!=='message'||L.some(x=>x.id===m.id))continue;try{const q=JSON.parse(m.message);if(q&&q.perg&&!ofensivo((q.nome||'')+' '+q.perg))L.push({id:m.id,ts:m.time*1000,nome:limpaN(q.nome)||'Ouvinte',perg:String(q.perg).slice(0,300)})}catch(e){}}}catch(e){}
+ try{const t=await ntLe('radio-econtec-perguntas-q7k2m9x4','12h');for(const ln of t.split('\n')){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch(e){continue}if(m.event!=='message'||L.some(x=>x.id===m.id))continue;try{const q=JSON.parse(m.message);if(q&&q.perg&&!ofensivo((q.nome||'')+' '+q.perg))L.push({id:m.id,ts:m.time*1000,nome:limpaN(q.nome)||'Ouvinte',perg:String(q.perg).slice(0,300)})}catch(e){}}}catch(e){}
  PERGS=L.sort((a,b)=>b.ts-a.ts);renderPerg()}
 function renderPerg(){const el=$('pergLista');if(!ADMIN||!el)return;const R=(cfgAtual&&cfgAtual.resp)||[],ocultas=store.get('pergOcultas',[]);if(el.contains(document.activeElement))return;
  const L=PERGS.filter(q=>!ocultas.includes(q.id)).slice(0,30);
@@ -1318,7 +1322,7 @@ async function verificaAn(env){try{if(!env||typeof env.p!=='string'||typeof env.
 async function buscaSite(){try{const [l,m]=await Promise.all([fetch('clientes.json',{cache:'no-store'}).then(r=>r.json()),fetch('clientes-meta.json',{cache:'no-store'}).then(r=>r.ok?r.json():{ts:0}).catch(()=>({ts:0}))]);
  if(Array.isArray(l)&&(m.ts||0)>=anTs)aplicaAn(l,m.ts||0)}catch(e){}}
 let chavesRecarregadas=false;setInterval(()=>{chavesRecarregadas=false},10*60000);
-async function buscaNtfy(){try{const t=await fetch('https://ntfy.sh/'+AN_TOP+'/json?poll=1&since=3h',{cache:'no-store'}).then(r=>r.text());let melhor=null;
+async function buscaNtfy(){try{const t=await ntLe(AN_TOP,'3h');let melhor=null;
  for(const ln of t.split('\n').reverse()){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch(e){continue}if(m.event!=='message')continue;
   let env;try{env=m.attachment?await fetch(m.attachment.url).then(r=>r.json()):JSON.parse(m.message)}catch(e){continue}
   let o=await verificaAn(env);if(!o&&!chavesRecarregadas){chavesRecarregadas=true;await carregaChaves();o=await verificaAn(env)} /* aparelho liberado depois de abrir a página */
@@ -1329,7 +1333,7 @@ async function sincroniza(){await carregaChaves();await buscaSite();await buscaN
 async function codigoDe(x,y){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x+'.'+y)));return [...h.slice(0,3)].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()}
 async function minhaChave(){let j=store.get('chaveAdmJwk',null);
  if(!j){const k=await crypto.subtle.generateKey(AN_EC,true,['sign','verify']);j=await crypto.subtle.exportKey('jwk',k.privateKey);store.set('chaveAdmJwk',j)}
- const cod=await codigoDe(j.x,j.y);if(!store.get('chaveAdmReg',false)){try{const r=await fetch('https://ntfy.sh/'+AN_TOP+'-registro',{method:'POST',body:JSON.stringify({x:j.x,y:j.y,cod})});if(r.ok)store.set('chaveAdmReg',true)}catch(e){}}
+ const cod=await codigoDe(j.x,j.y);if(!store.get('chaveAdmReg',false)){try{const r=await ntPub(AN_TOP+'-registro',{method:'POST',body:JSON.stringify({x:j.x,y:j.y,cod})});if(r.ok)store.set('chaveAdmReg',true)}catch(e){}}
  return {j,cod,liberada:AN_PUBS.some(k=>k.x===j.x&&k.y===j.y)}}
 async function pegaChave(){if(anChave)return anChave;const m=await minhaChave();if(!m.liberada)return null;
  anChave=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:m.j.x,y:m.j.y,d:m.j.d,ext:true},AN_EC,false,['sign']);return anChave}
@@ -1341,7 +1345,7 @@ async function publica(lista,msg,cfg){cfg=cfg||cfgAtual;if(publicando)return fal
  publicando=true;document.body.classList.add('publicando');avisoAdm('Publicando para todos os ouvintes…');
  try{const ts=Math.max(Date.now(),anTs+1),L=lista.map(normA),p=JSON.stringify({ts,lista:L,cfg});
   const sig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},k,new TextEncoder().encode(p));
-  const r=await fetch('https://ntfy.sh/'+AN_TOP,{method:'PUT',headers:{'Filename':'anuncios.json'},body:JSON.stringify({p,s:b64e(sig)})});
+  const r=await ntPub(AN_TOP,{method:'PUT',headers:{'Filename':'anuncios.json'},body:JSON.stringify({p,s:b64e(sig)})});
   if(!r.ok)throw new Error(r.status);aplicaAn(L,ts);aplicaCfg(cfg,ts);avisoAdm('✔ '+msg+' Já vale para todos os ouvintes.');bot(msg+' Já vale para a rádio de todos os ouvintes.');return true}
  catch(e){avisoAdm('Não consegui publicar agora (sem internet?). Tente de novo.',true);return false}
  finally{publicando=false;document.body.classList.remove('publicando')}}
@@ -1364,7 +1368,7 @@ function redesCli(c){const L=[];if(c.ig)L.push(`<a href="https://instagram.com/$
 /* Cadastros enviados pelos clientes em cadastro.html: o administrador confere e coloca no ar com um toque */
 let cadastros=[],cadUsando=null;const CAD_TOP=AN_TOP+'-cadastro';
 async function carregaCad(){if(!ADMIN)return;const L=[];try{const a=await fetch('cadastros.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():[]);L.push(...a)}catch(e){}
- try{const t=await fetch('https://ntfy.sh/'+CAD_TOP+'/json?poll=1&since=12h',{cache:'no-store'}).then(r=>r.text());for(const ln of t.split('\n')){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch(e){continue}if(m.event!=='message'||L.some(c=>c.id===m.id))continue;try{const p=m.attachment?await fetch(m.attachment.url).then(r=>r.json()):JSON.parse(m.message);if(p&&p.nome)L.push(Object.assign({},p,{id:m.id,ts:m.time*1000,logo:/^data:image\//.test(p.logo||'')?p.logo:''}))}catch(e){}}}catch(e){}
+ try{const t=await ntLe(CAD_TOP,'12h');for(const ln of t.split('\n')){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch(e){continue}if(m.event!=='message'||L.some(c=>c.id===m.id))continue;try{const p=m.attachment?await fetch(m.attachment.url).then(r=>r.json()):JSON.parse(m.message);if(p&&p.nome)L.push(Object.assign({},p,{id:m.id,ts:m.time*1000,logo:/^data:image\//.test(p.logo||'')?p.logo:''}))}catch(e){}}}catch(e){}
  cadastros=L.sort((a,b)=>b.ts-a.ts);renderCad()}
 function renderCad(){const box=$('cadRec');if(!ADMIN){box.hidden=true;return}const vistos=store.get('cadVistos',[]),usados=new Set(anuncios.map(c=>c.nome.trim().toLowerCase()));
  const L=cadastros.filter(c=>!vistos.includes(c.id));box.hidden=false;
@@ -1518,7 +1522,7 @@ async function geraRelatorio(){const n=+$('relDia').value,out=$('relOut');out.in
   return `<div class="relCli"><b>${esc(k)}</b><div class="relNums"><span><strong>${L.length}</strong>vezes no ar</span><span><strong>${on}</strong>aparelhos conectados</span><span><strong>${ouv}</strong>ouvindo na hora</span><span><strong>${pico}</strong>pico de ouvintes</span></div>${c.zap?`<a class="zapCli" href="${esc(zapLink(c.zap))}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar relatório no WhatsApp do cliente</a>`:`<a class="zapCli" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar relatório pelo WhatsApp</a>`}</div>`}).join('')+'<p class="note">Os números de audiência contam aparelhos com a rádio aberta no minuto do anúncio.</p>'}
 if(ADMIN)$('btnRel').addEventListener('click',geraRelatorio);
 
-const VERSAO=91;
+const VERSAO=92;
 function checaVersao(){fetch('index.html?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSAO=(\d+)/);if(m&&+m[1]>VERSAO){if(!ligado)location.reload();else novaVersao=true}}).catch(()=>{})}
 /* versão nova com a rádio tocando: atualiza sozinha numa vinheta (só com a tela aberta) e volta a tocar */
 let novaVersao=false;setInterval(()=>{if(!novaVersao||!ligado||document.hidden)return;try{const {it,off}=noAr(agora());if(it.k==='vin'&&off<3){sessionStorage.setItem('retomar','1');location.reload()}}catch(e){}},1000);
