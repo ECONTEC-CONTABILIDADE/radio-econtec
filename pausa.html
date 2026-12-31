@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rádio ECONTEC em pausa</title>
+<meta name="theme-color" content="#7a0c1c">
+<link rel="icon" href="img/icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;text-align:center;color:#fff;background:linear-gradient(#5a0915,#1c0508);font:22px/1.5 system-ui,sans-serif}
+main{max-width:560px}
+img{width:min(300px,75vw);height:auto;background:#fff;border-radius:18px;padding:16px}
+h1{font-size:clamp(34px,9vw,48px);line-height:1.15;margin:30px 0 14px;color:#f2c14e}
+p{margin:0 0 14px}
+a{color:#f2c14e}
+#adm{margin-top:34px;font-size:18px}
+</style>
+</head>
+<body>
+<main>
+<img src="img/logo-econtec.png" alt="ECONTEC Contabilidade">
+<h1>A rádio está em pausa</h1>
+<p>Voltamos na <b>segunda-feira, 4 de janeiro</b>, às 6 horas da manhã.</p>
+<p>Feliz Ano Novo!</p>
+<p id="adm" hidden><a href="index.html?admin&amp;sempausa">Abrir o painel do administrador</a></p>
+</main>
+<script>
+// A data da volta fica só no index.html (PAUSA_ATE). Confere a cada minuto e volta para a rádio sozinha.
+if(/[?&]admin\b/.test(location.search))document.getElementById('adm').hidden=false;
+function confere(){fetch('index.html?nv='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+ const m=t.match(/PAUSA_ATE='([^']+)'/);
+ if(!m||Date.now()>=Date.parse(m[1]))location.replace('index.html'+location.search)}).catch(()=>{})}
+confere();setInterval(confere,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)confere()});
+</script>
+</body>
+</html>
